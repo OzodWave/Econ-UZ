@@ -27,3 +27,20 @@ export function fmtDay(iso: string, withYear = false): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return `${d}-${SHORT[m - 1]}${withYear ? `, ${y}` : ""}`;
 }
+
+const MONTHS_GEN = MONTHS;
+
+/** "2026-10" -> "oktabr 2026" */
+export function fmtMonth(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  return `${MONTHS_GEN[m - 1]} ${y}`;
+}
+
+/** "2026-10" -> "okt" (or "2026" for January, useful on chart axes) */
+export function fmtMonthTick(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  return m === 1 ? String(y) : SHORT[m - 1];
+}
+
+/** "1 kg" -> "kg", "10 dona" -> "10 dona", "1 litr" -> "litr" */
+export const unitLabel = (u: string) => u.replace(/^1 /, "");

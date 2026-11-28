@@ -1,551 +1,237 @@
-"use client";
-
-import { useMemo, useState } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { motion } from "framer-motion";
+import { notFound } from "next/navigation";
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import Navbar from "@/components/sections/Navbar";
-import Footer from "@/components/sections/Footer";
-import PriceTicker from "@/components/ui/PriceTicker";
-import ScrollToTop from "@/components/ui/ScrollToTop";
-import { useInView } from "@/hooks/useInView";
-import {
-  getCategoryBySlug,
-  getMarketComposition,
-  getProductBySlug,
-  getProductChangePercent,
-  getProductForecastSeries,
-  getRegionalComparison,
-  getRelatedProducts,
-  getProductStats,
-  getSupplyDemandSeries,
-  getSubCategoryName,
-} from "@/lib/data";
-import { fmt, fmtDay } from "@/lib/format";
+  products,
+  period,
+  sources,
+  getProduct,
+  getGroup,
+  productsInGroup,
+  latest,
+  change,
+  lastN,
+  forecast,
+  forecastSeries,
+  regionalPrices,
+} from "@/lib/market";
+import { GROUP_COLOR } from "@/lib/catalog";
+import { fmt, fmtMonth, unitLabel } from "@/lib/format";
+import PageShell, { Crumbs, Source } from "@/components/sections/PageShell";
+import PriceHistory from "@/components/ui/PriceHistory";
+import ForecastChart from "@/components/ui/ForecastChart";
+import Sparkline from "@/components/ui/Sparkline";
+import Change from "@/components/ui/Change";
 
-const timeFilters = [
-  { label: "1H", days: 7 },
-  { label: "1O", days: 30 },
-  { label: "3O", days: 90 },
-  { label: "6O", days: 180 },
-  { label: "1Y", days: 365 },
-  { label: "Hammasi", days: -1 },
-];
+const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 
-function formatPrice(value: number, unit: string): string {
-  return `${fmt(value)} so'm/${unit}`;
+export function generateStaticParams() {
+  return products.map((p) => ({ slug: p.slug }));
 }
 
-function formatDateLabel(isoDate: string): string {
-  return fmtDay(isoDate, true);
-}
-
-export default function ProductDetailPage() {
-  const params = useParams<{ slug: string }>();
-  const [activeDays, setActiveDays] = useState<number>(180);
-  const [forecastMode, setForecastMode] = useState<30 | 150 | 365>(30);
-  const { ref: forecastRef, inView: forecastInView } = useInView(0.1);
-  const { ref: supplyRef, inView: supplyInView } = useInView(0.1);
-  const { ref: regionRef, inView: regionInView } = useInView(0.1);
-  const { ref: relatedRef, inView: relatedInView } = useInView(0.1);
-
-  const product = useMemo(
-    () => getProductBySlug(params.slug),
-    [params.slug],
-  );
-
-  if (!product) {
-    return (
-      <div className="min-h-screen">
-        <Navbar />
-        <main className="pt-10 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="glass-card p-8">
-            <h1 className="font-display text-5xl text-foreground dark:text-white">
-              Mahsulot topilmadi
-            </h1>
-            <Link href="/" className="inline-block mt-4 glass-btn-accent !px-5 !py-2.5">
-              <span className="glass-btn-content">Bosh sahifaga qaytish</span>
-              <span className="glass-shine-sweep" />
-            </Link>
-          </div>
-        </main>
-        <PriceTicker />
-      </div>
-    );
-  }
-
-  const category = getCategoryBySlug(product.category);
-  const subCategoryName =
-    getSubCategoryName(product.category, product.subCategory) || product.subCategory;
-
-  const weeklyChange = getProductChangePercent(product, 7);
-  const monthlyChange = getProductChangePercent(product, 30);
-  const yearlyChange = getProductChangePercent(product, 365);
-  const stats = getProductStats(product, 30);
-  const lastUpdated = product.history[product.history.length - 1]?.date;
-  const forecast = getProductForecastSeries(product);
-  const supplyDemand = getSupplyDemandSeries(product);
-  const composition = getMarketComposition(product);
-  const regionRows = getRegionalComparison(product);
-  const related = getRelatedProducts(product, 8);
-
-  const chartData =
-    activeDays === -1 ? product.history : product.history.slice(-activeDays);
-  const forecastData = forecast.points.slice(
-    Math.max(0, forecast.points.length - (365 + 90)),
-  );
-  const pieColors = ["#0F6E6A", "#ECA43A", "#5B6B73", "#1F7A4D"];
-
-  const statusStyle: Record<string, string> = {
-    Yuqori: "text-danger border-danger/30 bg-danger/10",
-    "O'rtacha": "text-amber-500 border-amber-400/30 bg-amber-500/10",
-    Past: "text-success border-success/30 bg-success/10",
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+  const p = getProduct(params.slug);
+  if (!p) return {};
+  return {
+    title: `${p.name} narxi`,
+    description: `${p.name}: bozorlardagi o'rtacha narx ${fmt(latest(p))} so'm/${unitLabel(p.unit)} (${fmtMonth(period)}). Hududlar bo'yicha taqqoslash, tarix va prognoz.`,
   };
+}
+
+export default function ProductPage({ params }: { params: { slug: string } }) {
+  const p = getProduct(params.slug);
+  if (!p) notFound();
+  const group = getGroup(p.group)!;
+  const price = latest(p);
+  const lastDate = p.series[p.series.length - 1][0];
+  const stale = lastDate !== period;
+  const fc = forecast(p, 6);
+  const regional = regionalPrices(p);
+  const maxRegional = Math.max(...regional.map((r) => r.price));
+  const related = productsInGroup(p.group).filter((x) => x.slug !== p.slug);
+  const S = fc.seasonal;
+  const cheapest = S.indexOf(Math.min(...S));
+  const dearest = S.indexOf(Math.max(...S));
+  const seasonalSwing = (Math.max(...S) / Math.min(...S) - 1) * 100;
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
+    <PageShell>
+      <Crumbs items={[["Bosh sahifa", "/"], [group.name, `/category/${group.slug}`], [p.name]]} />
 
-      <motion.main
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="pt-10 pb-24"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="mb-6 flex items-center gap-2 text-sm text-muted">
-            <Link href="/" className="hover:underline underline-offset-4">Bosh sahifa</Link>
-            <span>&gt;</span>
-            <Link href={`/category/${product.category}`} className="hover:underline underline-offset-4">
-              {category?.name || product.category}
-            </Link>
-            <span>&gt;</span>
-            <span>{subCategoryName}</span>
-            <span>&gt;</span>
-            <span className="text-foreground dark:text-white">{product.name}</span>
-          </nav>
-
-          <section className="glass-card p-6 sm:p-8 mb-6">
-            <h1 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white">
-              {product.name}
-            </h1>
-            <p className="mt-3 font-heading text-4xl sm:text-5xl font-extrabold text-foreground dark:text-white tabular-nums">
-              {formatPrice(product.price, product.unit)}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <span
-                className={`glass-pill !px-3 !py-1.5 ${weeklyChange >= 0 ? "text-success" : "text-danger"}`}
-              >
-                Haftalik: {weeklyChange >= 0 ? "+" : ""}{weeklyChange.toFixed(2)}%
-              </span>
-              <span
-                className={`glass-pill !px-3 !py-1.5 ${monthlyChange >= 0 ? "text-success" : "text-danger"}`}
-              >
-                Oylik: {monthlyChange >= 0 ? "+" : ""}{monthlyChange.toFixed(2)}%
-              </span>
-              <span
-                className={`glass-pill !px-3 !py-1.5 ${yearlyChange >= 0 ? "text-success" : "text-danger"}`}
-              >
-                Yillik: {yearlyChange >= 0 ? "+" : ""}{yearlyChange.toFixed(2)}%
-              </span>
+      {/* Header */}
+      <header className="grid lg:grid-cols-12 gap-8 items-end pb-10 border-b border-line">
+        <div className="lg:col-span-7">
+          <p className="kicker flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: GROUP_COLOR[p.group] }} />
+            {group.name}
+          </p>
+          <h1 className="font-display text-6xl sm:text-7xl leading-none text-ink mt-4">{p.name}</h1>
+          <p className="mt-6 font-mono text-4xl sm:text-5xl tabular-nums text-ink">
+            {fmt(price)} <span className="text-xl text-muted">so&apos;m / {unitLabel(p.unit)}</span>
+          </p>
+          <p className="mt-3 text-sm text-muted">
+            Bozorlardagi o&apos;rtacha narx, {fmtMonth(lastDate)}
+            {stale && " — bu mahsulot oxirgi oyda sotuvda bo'lmagan"}
+          </p>
+        </div>
+        <dl className="lg:col-span-5 grid grid-cols-3 border-t border-line lg:border-t-0">
+          {[
+            ["1 oyda", change(p, 1)],
+            ["1 yilda", change(p, 12)],
+            ["3 yilda", change(p, 36)],
+          ].map(([label, v]) => (
+            <div key={String(label)} className="pt-4 lg:pt-0 lg:pl-6 lg:border-l border-line">
+              <dt className="kicker">{label}</dt>
+              <dd className="mt-2 text-xl">
+                <Change value={Number(v)} />
+              </dd>
             </div>
-            <p className="mt-4 text-xs text-muted">
-              Last updated: {lastUpdated ? formatDateLabel(lastUpdated) : "—"}
-            </p>
-          </section>
+          ))}
+        </dl>
+      </header>
 
-          <section className="glass-card p-5 sm:p-7 mb-6">
-            <div className="flex flex-wrap gap-2 mb-5">
-              {timeFilters.map((filter) => (
-                <button
-                  key={filter.label}
-                  type="button"
-                  onClick={() => setActiveDays(filter.days)}
-                  className={`rounded-full px-3 py-1.5 text-xs sm:text-sm border transition-all ${
-                    activeDays === filter.days
-                      ? "glass-btn-accent border-transparent text-white"
-                      : "glass-pill border-white/20"
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
+      {/* History */}
+      <section className="py-12 border-b border-line">
+        <h2 className="font-display text-4xl text-ink mb-6">Narx tarixi</h2>
+        <PriceHistory series={p.series} />
+        <Source>
+          Manba: {sources.prices.name}, {sources.prices.dataset}.
+        </Source>
+      </section>
 
-            <div className="h-[380px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
-                  <defs>
-                    <linearGradient id="productAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0F6E6A" stopOpacity={0.45} />
-                      <stop offset="95%" stopColor="#0F6E6A" stopOpacity={0.03} />
-                    </linearGradient>
-                  </defs>
-                  <Tooltip
-                    contentStyle={{
-                      background: "rgb(var(--card))",
-                      border: "1px solid rgb(var(--line))",
-                      borderRadius: "12px",
-                    }}
-                    labelFormatter={(label) => formatDateLabel(String(label))}
-                    formatter={(value) => [
-                      `${fmt(Number(value))} so'm/${product.unit}`,
-                      "Narx",
-                    ]}
+      {/* Seasonality + forecast */}
+      <section className="py-12 border-b border-line grid lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-4">
+          <h2 className="font-display text-4xl text-ink">Mavsumiylik</h2>
+          <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
+            Oxirgi olti yil bo&apos;yicha {p.name.toLowerCase()} odatda <b className="font-medium text-ink">{MONTHS[cheapest]}</b>da eng
+            arzon, <b className="font-medium text-ink">{MONTHS[dearest]}</b>da eng qimmat. Farq — taxminan{" "}
+            <b className="font-medium text-ink">{Math.round(seasonalSwing)}%</b>.
+          </p>
+          <div className="mt-6 flex items-end gap-1.5 h-28" aria-label="Oylar bo'yicha mavsumiy omil">
+            {S.map((v, i) => {
+              const min = Math.min(...S);
+              const max = Math.max(...S);
+              const h = 18 + ((v - min) / (max - min || 1)) * 82;
+              return (
+                <div key={i} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5">
+                  <div
+                    className={`w-full rounded-sm ${i === cheapest ? "bg-up" : i === dearest ? "bg-down" : "bg-ink/20"}`}
+                    style={{ height: `${h}%` }}
+                    title={`${MONTHS[i]}: ${((v - 1) * 100).toFixed(1)}%`}
                   />
-                  <Area
-                    dataKey="price"
-                    type="monotone"
-                    stroke="#0F6E6A"
-                    strokeWidth={2.5}
-                    fill="url(#productAreaGradient)"
-                    isAnimationActive
-                    animationDuration={900}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </section>
+                  <span className="font-mono text-[10px] text-muted">{MONTHS[i].slice(0, 1).toUpperCase()}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="glass-card p-5">
-              <p className="text-sm text-muted">O&apos;rtacha narx (30 kun)</p>
-              <p className="mt-2 text-2xl font-heading font-bold text-foreground dark:text-white tabular-nums">
-                {fmt(stats.average)} so&apos;m
-              </p>
-            </div>
-            <div className="glass-card p-5">
-              <p className="text-sm text-muted">Eng yuqori (30 kun)</p>
-              <p className="mt-2 text-2xl font-heading font-bold text-success tabular-nums">
-                {fmt(stats.max)} so&apos;m
-              </p>
-            </div>
-            <div className="glass-card p-5">
-              <p className="text-sm text-muted">Eng past (30 kun)</p>
-              <p className="mt-2 text-2xl font-heading font-bold text-danger tabular-nums">
-                {fmt(stats.min)} so&apos;m
-              </p>
-            </div>
-            <div className="glass-card p-5">
-              <p className="text-sm text-muted">Volatillik (30 kun)</p>
-              <p className="mt-2 text-2xl font-heading font-bold text-foreground dark:text-white tabular-nums">
-                {stats.volatility.toFixed(2)}%
-              </p>
-            </div>
-          </section>
-
-          <motion.section
-            ref={forecastRef}
-            initial={{ opacity: 0, y: 18 }}
-            animate={forecastInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.35 }}
-            className="mt-8"
-          >
-            <div className="relative glass-animated-border">
-              <div className="glass-border-glow" />
-              <div className="glass-card forecast-card-inner relative z-[1] !border-0 !rounded-[19px] p-5 sm:p-7">
-                <div className="grid lg:grid-cols-[58%_42%] gap-6">
-                  <div>
-                    <div className="flex items-center gap-2 mb-4">
-                      {[30, 150, 365].map((days) => (
-                        <button
-                          key={days}
-                          type="button"
-                          onClick={() => setForecastMode(days as 30 | 150 | 365)}
-                          className={`rounded-full px-3 py-1.5 text-xs border ${
-                            forecastMode === days
-                              ? "glass-btn-accent text-white border-transparent"
-                              : "glass-pill border-white/20"
-                          }`}
-                        >
-                          {days === 30 ? "1 oy" : days === 150 ? "5 oy" : "1 yil"}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="h-[330px]">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={forecastData}>
-                          <defs>
-                            <linearGradient id="forecastMainFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#0F6E6A" stopOpacity={0.35} />
-                              <stop offset="95%" stopColor="#0F6E6A" stopOpacity={0.02} />
-                            </linearGradient>
-                            <linearGradient id="confidenceFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#ECA43A" stopOpacity={0.22} />
-                              <stop offset="95%" stopColor="#ECA43A" stopOpacity={0.01} />
-                            </linearGradient>
-                          </defs>
-                          <XAxis dataKey="date" hide />
-                          <YAxis hide domain={["dataMin - 500", "dataMax + 500"]} />
-                          <Tooltip
-                            contentStyle={{
-                              background: "rgb(var(--card))",
-                              border: "1px solid rgb(var(--line))",
-                              borderRadius: "12px",
-                            }}
-                            labelFormatter={(label) => formatDateLabel(String(label))}
-                            formatter={(value, name) => [
-                              `${fmt(Number(value))} so'm/${product.unit}`,
-                              name === "price" ? "Tarixiy" : name === "forecast" ? "Bashorat" : name,
-                            ]}
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="price"
-                            stroke="#0F6E6A"
-                            strokeWidth={2.5}
-                            fill="url(#forecastMainFill)"
-                            isAnimationActive
-                            animationDuration={800}
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="upper"
-                            stroke="none"
-                            fill="url(#confidenceFill)"
-                            isAnimationActive
-                            animationDuration={900}
-                            connectNulls
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="forecast"
-                            stroke="#ECA43A"
-                            strokeWidth={2.2}
-                            strokeDasharray="7 5"
-                            fill="none"
-                            connectNulls
-                            isAnimationActive
-                            animationDuration={1000}
-                          />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
-
-                  <div className="glass-card p-5 glass-card-static">
-                    <h3 className="font-heading text-xl font-bold text-foreground dark:text-white mb-3">
-                      Prognoz
-                    </h3>
-                    <div className="space-y-2 text-sm">
-                      <p className="flex justify-between text-muted">
-                        <span>1 oyda</span>
-                        <span className="text-foreground dark:text-white tabular-nums">
-                          {fmt(forecast.summary.oneMonth)} so&apos;m
-                        </span>
-                      </p>
-                      <p className="flex justify-between text-muted">
-                        <span>5 oyda</span>
-                        <span className="text-foreground dark:text-white tabular-nums">
-                          {fmt(forecast.summary.fiveMonths)} so&apos;m
-                        </span>
-                      </p>
-                      <p className="flex justify-between text-muted">
-                        <span>1 yilda</span>
-                        <span className="text-foreground dark:text-white tabular-nums">
-                          {fmt(forecast.summary.oneYear)} so&apos;m
-                        </span>
-                      </p>
-                    </div>
-                    <div className="mt-4">
-                      <div className="flex items-center justify-between text-xs text-muted mb-1">
-                        <span>Ishonchlilik</span>
-                        <span>{forecast.summary.confidence}%</span>
-                      </div>
-                      <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                        <div
-                          className="h-full bg-brand"
-                          style={{ width: `${forecast.summary.confidence}%` }}
-                        />
-                      </div>
-                    </div>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {forecast.factors.map((factor) => (
-                        <span key={factor} className="glass-pill !text-xs !px-3 !py-1.5">
-                          {factor}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+        <div className="lg:col-span-8">
+          <div className="flex items-baseline justify-between gap-4 mb-4">
+            <h2 className="font-display text-4xl text-ink">Keyingi 6 oy</h2>
+            {fc.reliable && <span className="kicker">taxmin · 90% oraliq</span>}
+          </div>
+          {fc.reliable ? (
+            <>
+              <div className="surface p-4 sm:p-6">
+                <div className="h-[280px]">
+                  <ForecastChart data={forecastSeries(p, 24, 6)} lastDate={lastDate} />
                 </div>
               </div>
-            </div>
-          </motion.section>
-
-          <motion.section
-            ref={supplyRef}
-            initial={{ opacity: 0, y: 18 }}
-            animate={supplyInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.35 }}
-            className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-4"
-          >
-            <div className="glass-card p-5 sm:p-6">
-              <h3 className="font-heading text-xl font-bold text-foreground dark:text-white mb-4">
-                Taklif va talab
-              </h3>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={supplyDemand}>
-                    <XAxis dataKey="month" tick={{ fill: "#807C6E", fontSize: 12 }} />
-                    <YAxis tick={{ fill: "#807C6E", fontSize: 12 }} />
-                    <Tooltip
-                      contentStyle={{
-                        background: "rgb(var(--card))",
-                        border: "1px solid rgb(var(--line))",
-                        borderRadius: "12px",
-                      }}
-                    />
-                    <Bar dataKey="supply" fill="#0F6E6A" radius={[6, 6, 0, 0]} name="Taklif" />
-                    <Bar dataKey="demand" fill="#ECA43A" radius={[6, 6, 0, 0]} name="Talab" />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="grid grid-cols-3 mt-4 border-t border-line">
+                {[0, 2, 5].map((i) => {
+                  const pt = fc.points[i];
+                  const pct = ((pt.forecast! - price) / price) * 100;
+                  return (
+                    <div key={pt.date} className="pt-3 pr-3">
+                      <p className="kicker">{fmtMonth(pt.date)}</p>
+                      <p className="font-mono tabular-nums text-ink mt-1">
+                        {fmt(pt.forecast!)}{" "}
+                        <span className={`text-sm ${pct >= 0 ? "text-up" : "text-down"}`}>
+                          {pct >= 0 ? "+" : "−"}
+                          {Math.abs(pct).toFixed(0)}%
+                        </span>
+                      </p>
+                      <p className="text-xs text-muted font-mono">
+                        {fmt(pt.band![0])}–{fmt(pt.band![1])}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
+              <Source>Taxmin — EconUz hisobi: bir yillik trend × oylik mavsumiy omil. Kafolat emas.</Source>
+            </>
+          ) : (
+            <div className="surface p-6 text-[15px] text-ink-2 leading-relaxed">
+              {p.name} narxi mavsumga qarab juda keskin o&apos;zgaradi yoki ayrim oylarda bozorda bo&apos;lmaydi, shuning uchun
+              ishonchli prognoz chiqarib bo&apos;lmaydi. Yuqoridagi mavsumiylik grafigi qaysi oylarda arzonroq bo&apos;lishini
+              ko&apos;rsatadi.
             </div>
-
-            <div className="glass-card p-5 sm:p-6">
-              <h3 className="font-heading text-xl font-bold text-foreground dark:text-white mb-4">
-                {product.category === "oziq-ovqat"
-                  ? "Ichki ishlab chiqarish vs Import"
-                  : "Hududiy taqsimot"}
-              </h3>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={composition}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={62}
-                      outerRadius={96}
-                      paddingAngle={2}
-                    >
-                      {composition.map((entry, index) => (
-                        <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value) => [`${value}%`, "Ulush"]}
-                      contentStyle={{
-                        background: "rgb(var(--card))",
-                        border: "1px solid rgb(var(--line))",
-                        borderRadius: "12px",
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {composition.map((entry, index) => (
-                  <span key={entry.name} className="glass-pill !text-xs !py-1.5 !px-3">
-                    <span
-                      className="inline-block w-2 h-2 rounded-full mr-2"
-                      style={{ background: pieColors[index % pieColors.length] }}
-                    />
-                    {entry.name}: {entry.value}%
-                  </span>
-                ))}
-              </div>
-            </div>
-          </motion.section>
-
-          <motion.section
-            ref={regionRef}
-            initial={{ opacity: 0, y: 18 }}
-            animate={regionInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.35 }}
-            className="mt-8"
-          >
-            <div className="glass-card p-5 sm:p-6">
-              <h3 className="font-heading text-xl font-bold text-foreground dark:text-white mb-4">
-                Hududlar kesimida narxlar
-              </h3>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[700px]">
-                  <thead>
-                    <tr className="text-left text-xs uppercase tracking-wider text-muted border-b border-white/10">
-                      <th className="py-3 pr-3">Hudud</th>
-                      <th className="py-3 pr-3">Narx ({product.unit})</th>
-                      <th className="py-3 pr-3">O&apos;zgarish</th>
-                      <th className="py-3 pr-3">Holat</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {regionRows.map((row) => (
-                      <tr key={row.region} className="border-b border-white/5">
-                        <td className="py-3 pr-3 text-foreground dark:text-white">{row.region}</td>
-                        <td className="py-3 pr-3 tabular-nums text-foreground dark:text-white">
-                          {fmt(row.price)} so&apos;m
-                        </td>
-                        <td
-                          className={`py-3 pr-3 tabular-nums font-medium ${
-                            row.change >= 0 ? "text-success" : "text-danger"
-                          }`}
-                        >
-                          {row.change >= 0 ? "+" : ""}
-                          {row.change}%
-                        </td>
-                        <td className="py-3 pr-3">
-                          <span className={`glass-pill !text-xs !px-3 !py-1 border ${statusStyle[row.status]}`}>
-                            {row.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </motion.section>
-
-          <motion.section
-            ref={relatedRef}
-            initial={{ opacity: 0, y: 18 }}
-            animate={relatedInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.35 }}
-            className="mt-8"
-          >
-            <h3 className="font-heading text-2xl font-bold text-foreground dark:text-white mb-4">
-              O&apos;xshash mahsulotlar
-            </h3>
-            <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {related.map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/product/${item.slug}`}
-                  className="glass-card p-4 min-w-[250px] max-w-[250px] shrink-0 hover:-translate-y-1 transition-transform"
-                >
-                  <h4 className="font-semibold text-foreground dark:text-white text-sm">{item.name}</h4>
-                  <p className="mt-2 font-heading text-xl font-bold text-foreground dark:text-white tabular-nums">
-                    {fmt(item.price)} so&apos;m
-                  </p>
-                  <p
-                    className={`mt-1 text-sm ${item.changeType === "up" ? "text-success" : "text-danger"}`}
-                  >
-                    {item.changeType === "up" ? "↑" : "↓"} {item.change}%
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </motion.section>
+          )}
         </div>
-      </motion.main>
+      </section>
 
-      <Footer />
-      <PriceTicker />
-      <ScrollToTop />
-    </div>
+      {/* Regions */}
+      <section className="py-12 border-b border-line">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
+          <h2 className="font-display text-4xl text-ink">Hududlar bo&apos;yicha</h2>
+          <span className="kicker">{fmtMonth(lastDate)} · arzonidan qimmatiga</span>
+        </div>
+        <table className="w-full text-left">
+          <thead>
+            <tr className="kicker border-b border-ink">
+              <th className="font-normal py-2.5">Hudud</th>
+              <th className="font-normal py-2.5 text-right">Narx</th>
+              <th className="font-normal py-2.5 pl-6 hidden md:table-cell w-[40%]" />
+              <th className="font-normal py-2.5 text-right">O&apos;rtachadan</th>
+              <th className="font-normal py-2.5 text-right hidden sm:table-cell">1 yilda</th>
+            </tr>
+          </thead>
+          <tbody>
+            {regional.map((r) => (
+              <tr key={r.slug} className="border-b border-line">
+                <td className="py-2.5 text-[15px] text-ink">{r.name}</td>
+                <td className="py-2.5 text-right font-mono tabular-nums text-ink">{fmt(r.price)}</td>
+                <td className="py-2.5 pl-6 hidden md:table-cell">
+                  <div className="h-2 rounded-full bg-paper-2 overflow-hidden">
+                    <div className="h-full rounded-full bg-ink/70" style={{ width: `${(r.price / maxRegional) * 100}%` }} />
+                  </div>
+                </td>
+                <td className={`py-2.5 text-right font-mono text-sm tabular-nums ${r.vsNational > 0 ? "text-down" : "text-up"}`}>
+                  {r.vsNational > 0 ? "+" : r.vsNational < 0 ? "−" : ""}
+                  {Math.abs(r.vsNational).toFixed(1)}%
+                </td>
+                <td className="py-2.5 text-right text-sm hidden sm:table-cell">
+                  <Change value={r.yoy} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <Source>Manba: Statistika agentligi, hududlar bo&apos;yicha bozorlardagi o&apos;rtacha narxlar (1.11.03.0005–0018).</Source>
+      </section>
+
+      {/* Related */}
+      {related.length > 0 && (
+        <section className="pt-12">
+          <h2 className="font-display text-4xl text-ink mb-6">{group.name}: boshqa mahsulotlar</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            {related.map((r) => (
+              <Link key={r.slug} href={`/product/${r.slug}`} className="glass-card p-4 block">
+                <p className="text-[15px] text-ink">{r.name}</p>
+                <p className="font-mono tabular-nums text-ink mt-2">
+                  {fmt(latest(r))} <span className="text-xs text-muted">/{unitLabel(r.unit)}</span>
+                </p>
+                <div className="flex items-center justify-between mt-2">
+                  <Change value={change(r, 1)} className="text-xs" />
+                  <Sparkline data={lastN(r, 12)} width={56} height={18} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </PageShell>
   );
 }

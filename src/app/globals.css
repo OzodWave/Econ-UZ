@@ -78,6 +78,7 @@ p, li { color: rgb(var(--ink-2)); }
 /* Hairline rules */
 .rule { border-color: rgb(var(--line)); }
 
+@layer components {
 /* ================================================================
    BUTTONS (new names + legacy glass-* names mapped onto them)
    ================================================================ */
@@ -282,6 +283,8 @@ p, li { color: rgb(var(--ink-2)); }
 .scribble {
   background-image: linear-gradient(transparent 62%, rgb(var(--apricot) / 0.55) 62%, rgb(var(--apricot) / 0.55) 90%, transparent 90%);
   padding: 0 0.06em;
+}
+
 }
 
 /* ================================================================

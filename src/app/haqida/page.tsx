@@ -1,262 +1,153 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Target, Users, Clock, MapPin, Lightbulb, Rocket, Brain, Flag, Smartphone } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import Navbar from "@/components/sections/Navbar";
-import Footer from "@/components/sections/Footer";
-import PriceTicker from "@/components/ui/PriceTicker";
-import ScrollToTop from "@/components/ui/ScrollToTop";
-import { useInView } from "@/hooks/useInView";
+import { ArrowUpRight } from "lucide-react";
+import { products, regions, groups, period, sources, generatedAt } from "@/lib/market";
+import { fmtMonth } from "@/lib/format";
+import PageShell from "@/components/sections/PageShell";
 
-const stats = [
-  { value: "369+", label: "Mahsulotlar kuzatilmoqda", icon: Target, color: "from-[#0F6E6A] to-[#0F6E6A]" },
-  { value: "50+", label: "Kategoriyalar", icon: Users, color: "from-[#3E4F8A] to-[#3E4F8A]" },
-  { value: "7", label: "Hudud qamrovi", icon: MapPin, color: "from-[#C2573A] to-[#C2573A]" },
-  { value: "24/7", label: "Uzluksiz monitoring", icon: Clock, color: "from-[#5B6B73] to-[#5B6B73]" },
-];
-
-const team = [
-  {
-    name: "Ozodbek Xasanboyev",
-    role: "Asoschisi, CEO & Developer",
-    initials: "OX",
-    gradient: "from-[#17160F] to-[#17160F]",
-    bio: "EconUz platformasining asoschisi va bosh dasturchisi. O'zbekiston bozor analytikasi sohasida innovatsion yechimlar yaratish ustida ishlaydi. Frontend, backend va AI tizimlarini mustaqil ravishda ishlab chiqadi.",
-  },
-];
+export const metadata: Metadata = {
+  title: "Loyiha haqida",
+  description: "EconUz nima, ma'lumotlar qayerdan olinadi va prognozlar qanday hisoblanadi.",
+};
 
 const timeline = [
-  {
-    date: "2025-yil, Dekabr",
-    title: "G'oya tug'ildi",
-    description: "O'zbekiston bozor analytikasi platformasi g'oyasi shakllandi. Bozordagi bo'shliq va ehtiyoj chuqur tahlil qilindi.",
-    icon: Lightbulb,
-  },
-  {
-    date: "2026-yil, Yanvar",
-    title: "Tadqiqot va rejalashtirish",
-    description: "Vesper, Expana, DaData va ZoomSelling kabi jahon va mahalliy platformalar o'rganildi. Texnologiya steki tanlandi.",
-    icon: Rocket,
-  },
-  {
-    date: "2026-yil, Fevral",
-    title: "Platforma ishlab chiqildi",
-    description: "Frontend to'liq qurildi — 6+ sahifa, 369+ mahsulot, prognoz interfeysi, Dashboard.",
-    icon: Brain,
-  },
-  {
-    date: "2026-yil, Aprel",
-    title: "Beta versiya ishga tushdi",
-    description: "Platforma Vercel'da deploy qilindi. Birinchi foydalanuvchilar bilan test boshlandi. Real data integratsiyasi boshlanmoqda.",
-    icon: Flag,
-  },
-  {
-    date: "2026-yil, Yoz",
-    title: "Kelajak rejalari",
-    description: "Uzum va Yandex Market narxlarini ulash, prognoz moduli, mobil ilova va ochiq API rejalashtirilmoqda.",
-    icon: Smartphone,
-  },
+  ["2025-yil, dekabr", "G'oya tug'ildi", "O'zbekiston bozor narxlarini bir joyda, tushunarli ko'rsatadigan platforma g'oyasi shakllandi."],
+  ["2026-yil, yanvar", "Tadqiqot", "Jahon va mahalliy analitika platformalari o'rganildi, texnologiyalar tanlandi."],
+  ["2026-yil, fevral", "Birinchi versiya", "Sayt, dashboard va mahsulot sahifalari qurildi."],
+  ["2026-yil, aprel", "Beta", "Platforma Vercel'da ishga tushdi, birinchi foydalanuvchilar bilan sinov boshlandi."],
+  ["2026-yil, noyabr", "Rasmiy ma'lumotlar", "Statistika agentligi va Markaziy bankning ochiq ma'lumotlari ulandi. Namunaviy raqamlar olib tashlandi."],
+  ["Keyingi qadamlar", "Rejalar", "Narx ogohlantirishlari, Excel eksport, ochiq API va onlayn do'kon narxlari."],
 ];
 
 export default function HaqidaPage() {
-  const { ref: missionRef, inView: missionInView } = useInView(0.15);
-  const { ref: statsRef, inView: statsInView } = useInView(0.15);
-  const { ref: teamRef, inView: teamInView } = useInView(0.15);
-  const { ref: timelineRef, inView: timelineInView } = useInView(0.1);
+  const firstYear = Math.min(...products.map((p) => Number(p.series[0][0].slice(0, 4))));
+  const stats = [
+    [String(products.length), "mahsulot"],
+    [String(regions.length), "hudud"],
+    [String(groups.length), "guruh"],
+    [String(firstYear), "yildan beri tarix"],
+  ];
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
+    <PageShell>
+      <header className="max-w-4xl pt-6 pb-14">
+        <p className="kicker">Loyiha haqida</p>
+        <h1 className="font-display text-6xl sm:text-8xl leading-[0.95] text-ink mt-6">
+          Bozor narxlari — <em className="italic text-brand">ochiq</em> va tushunarli.
+        </h1>
+        <p className="mt-8 text-xl leading-relaxed text-ink-2 max-w-2xl">
+          EconUz — O&apos;zbekiston bozoridagi narxlarni kuzatadigan mustaqil loyiha. Davlat statistikasi juda ko&apos;p foydali
+          raqamlarni e&apos;lon qiladi, lekin ularni topish va solishtirish qiyin. Biz ularni bir joyga yig&apos;ib, oddiy
+          xaridor, tadbirkor va jurnalist uchun tushunarli qilamiz.
+        </p>
+      </header>
 
-      <motion.main
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="pt-10 pb-24"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Hero */}
-          <section className="text-center py-16 sm:py-24">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="font-display text-6xl sm:text-7xl lg:text-8xl text-ink"
-            >
-              EconUz{" "}
-              <em className="italic text-brand">haqida</em>
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="mt-4 text-lg sm:text-xl text-muted max-w-2xl mx-auto"
-            >
-              O&apos;zbekiston bozorini raqamlar bilan tushunish
-            </motion.p>
-          </section>
+      <dl className="grid grid-cols-2 md:grid-cols-4 border-y border-line">
+        {stats.map(([n, l], i) => (
+          <div key={l} className={`py-6 ${i ? "md:border-l" : ""} ${i % 2 ? "border-l md:pl-6" : "md:pl-6 md:first:pl-0"} border-line pl-5 first:pl-0`}>
+            <dd className="font-display text-5xl text-ink leading-none">{n}</dd>
+            <dt className="text-sm text-muted mt-2">{l}</dt>
+          </div>
+        ))}
+      </dl>
 
-          {/* Mission */}
-          <motion.section
-            ref={missionRef}
-            initial={{ opacity: 0, y: 18 }}
-            animate={missionInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.4 }}
-            className="mb-16"
-          >
-            <div className="glass-card p-8 sm:p-10 relative overflow-hidden">
-                            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground dark:text-white mb-4">
-                Bizning missiyamiz
-              </h2>
-              <p className="text-muted leading-relaxed text-base sm:text-lg max-w-4xl">
-                EconUz — O&apos;zbekiston bozoridagi narxlarni kuzatadigan mustaqil loyiha.
-                Biz bozor narxlari, trendlar va prognozlarni bir joyga to&apos;plab,
-                biznes egalari, tadbirkorlar va oddiy fuqarolar uchun qulay va tushunarli
-                shaklda taqdim etamiz. Maqsadimiz — har bir o&apos;zbekistonlik o&apos;z biznes
-                qarorlarini aniq ma&apos;lumotlarga asoslab qabul qila olishi.
-              </p>
-            </div>
-          </motion.section>
-
-          {/* Stats */}
-          <motion.section
-            ref={statsRef}
-            initial={{ opacity: 0, y: 18 }}
-            animate={statsInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.4 }}
-            className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-20"
-          >
-            {stats.map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 16 }}
-                animate={statsInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: i * 0.1, duration: 0.35 }}
-                className="glass-card p-6 text-center"
-              >
-                <div className={`inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br ${stat.color} mb-4`}>
-                  <stat.icon size={22} className="text-white" />
-                </div>
-                <p className="font-display text-5xl sm:text-6xl text-foreground dark:text-white">
-                  {stat.value}
-                </p>
-                <p className="mt-1 text-sm text-muted">{stat.label}</p>
-              </motion.div>
-            ))}
-          </motion.section>
-
-          {/* Founder */}
-          <motion.section
-            ref={teamRef}
-            initial={{ opacity: 0, y: 18 }}
-            animate={teamInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.4 }}
-            className="mb-20"
-          >
-            <h2 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white text-center mb-10">
-              Asoschisi
-            </h2>
-            <div className="flex justify-center">
-              {team.map((member, i) => (
-                <motion.div
-                  key={member.name}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={teamInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ delay: i * 0.1, duration: 0.35 }}
-                  className="glass-card p-8 sm:p-10 text-center max-w-md w-full hover:-translate-y-1 transition-transform"
-                >
-                  <div
-                    className={`inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br ${member.gradient} mb-5`}
-                  >
-                    <span className="text-white font-heading font-bold text-2xl">
-                      {member.initials}
-                    </span>
-                  </div>
-                  <h3 className="font-heading text-xl font-bold text-foreground dark:text-white">
-                    {member.name}
-                  </h3>
-                  <p className="text-sm text-accent font-semibold mt-2">{member.role}</p>
-                  <p className="text-sm text-muted mt-4 leading-relaxed">{member.bio}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.section>
-
-          {/* Timeline */}
-          <motion.section
-            ref={timelineRef}
-            initial={{ opacity: 0, y: 18 }}
-            animate={timelineInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.4 }}
-            className="mb-20"
-          >
-            <h2 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white text-center mb-12">
-              Bizning yo&apos;limiz
-            </h2>
-            <div className="relative max-w-3xl mx-auto">
-              {/* Vertical line */}
-              <div className="absolute left-6 sm:left-8 top-0 bottom-0 w-px bg-line" />
-
-              <div className="space-y-8">
-                {timeline.map((item, i) => (
-                  <motion.div
-                    key={item.date}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={timelineInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ delay: i * 0.12, duration: 0.4 }}
-                    className="relative pl-16 sm:pl-20"
-                  >
-                    {/* Icon dot */}
-                    <div className="absolute left-2 sm:left-4 top-1 w-8 h-8 rounded-full bg-ink flex items-center justify-center ">
-                      <item.icon size={14} className="text-white" />
-                    </div>
-
-                    <div className="glass-card p-5 sm:p-6">
-                      <span className="glass-pill !text-xs !px-3 !py-1 text-accent font-semibold">
-                        {item.date}
-                      </span>
-                      <h3 className="font-heading text-lg font-bold text-foreground dark:text-white mt-2">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-muted mt-1 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </motion.section>
-
-          {/* CTA */}
-          <section className="text-center">
-            <div className="relative glass-animated-border inline-block">
-              <div className="glass-border-glow" />
-              <div className="glass-card relative z-[1] !border-0 !rounded-[19px] p-8 sm:p-12">
-                <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground dark:text-white mb-3">
-                  Platformani sinab ko&apos;ring
-                </h2>
-                <p className="text-muted mb-6 max-w-md mx-auto">
-                  O&apos;zbekiston bozori haqida to&apos;liq ma&apos;lumot — bitta platformada.
-                </p>
-                <Link
-                  href="/"
-                  className="glass-btn-accent !py-3 !px-8 !text-base inline-block"
-                  data-glass-glow=""
-                >
-                  <span className="glass-btn-content">Bosh sahifaga o&apos;tish</span>
-                  <span className="glass-shine-sweep" />
-                </Link>
-              </div>
-            </div>
-          </section>
+      {/* Sources */}
+      <section id="manbalar" className="scroll-mt-24 py-16 border-b border-line grid lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-4">
+          <p className="kicker">Manbalar</p>
+          <h2 className="font-display text-5xl text-ink mt-4 leading-none">Raqamlar qayerdan?</h2>
+          <p className="mt-5 text-[15px] text-ink-2 leading-relaxed">
+            Faqat rasmiy, ochiq manbalar. Har bir grafik ostida manba ko&apos;rsatilgan. Ma&apos;lumotlar oxirgi marta{" "}
+            {new Date(generatedAt).toLocaleDateString("ru-RU", { timeZone: "Asia/Tashkent" })} kuni yangilangan.
+          </p>
         </div>
-      </motion.main>
+        <ol className="lg:col-span-8 border-t border-ink">
+          {[
+            {
+              who: sources.prices.name,
+              what: `Bozorlardagi ayrim tovarlarning o'rtacha narxlari — respublika va 14 hudud bo'yicha, oylik. Oxirgi davr: ${fmtMonth(period)}.`,
+              code: "1.11.03.0002, 1.11.03.0005–0018",
+              href: "https://siat.stat.uz",
+            },
+            {
+              who: sources.cpi.name,
+              what: "Iste'mol narxlari indeksi — o'tgan yilning mos oyiga nisbatan, umumiy, oziq-ovqat, nooziq-ovqat va xizmatlar.",
+              code: "1.11.01.0042",
+              href: "https://siat.stat.uz",
+            },
+            {
+              who: sources.fx.name,
+              what: "Xorijiy valyutalarning so'mga nisbatan rasmiy kursi — har kuni.",
+              code: "cbu.uz",
+              href: sources.fx.url,
+            },
+          ].map((s) => (
+            <li key={s.code} className="border-b border-line py-6 grid sm:grid-cols-[1fr_auto] gap-4">
+              <div>
+                <p className="text-lg text-ink">{s.who}</p>
+                <p className="text-[15px] text-ink-2 mt-1.5 leading-relaxed">{s.what}</p>
+                <p className="kicker mt-2">{s.code}</p>
+              </div>
+              <a href={s.href} target="_blank" rel="noreferrer" className="link text-sm self-start inline-flex items-center gap-1">
+                Manbani ochish <ArrowUpRight size={14} />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <Footer />
-      <PriceTicker />
-      <ScrollToTop />
-    </div>
+      {/* Method */}
+      <section className="py-16 border-b border-line grid lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-4">
+          <p className="kicker">Uslubiyat</p>
+          <h2 className="font-display text-5xl text-ink mt-4 leading-none">Prognoz qanday hisoblanadi?</h2>
+        </div>
+        <div className="lg:col-span-8 space-y-4 text-[17px] leading-relaxed text-ink-2 max-w-2xl">
+          <p>
+            Hech qanday &quot;sun&apos;iy intellekt&quot; sehrgarligi yo&apos;q — oddiy va tekshirib bo&apos;ladigan hisob. Har bir
+            mahsulot uchun ikki narsani o&apos;lchaymiz: oxirgi bir yildagi o&apos;rtacha oylik o&apos;sish (trend) va oxirgi olti
+            yilda har bir oy odatda qanchalik qimmat yoki arzon bo&apos;lishini (mavsumiylik).
+          </p>
+          <p>
+            Keyingi oy narxi = bugungi narx × trend × mavsumiy farq. Soya bilan ko&apos;rsatilgan oraliq o&apos;tgan uch yildagi
+            kutilmagan tebranishlardan hisoblanadi va taxminan 90% ehtimollikni bildiradi.
+          </p>
+          <p>
+            Mavsumi juda beqaror yoki ayrim oylarda bozorda bo&apos;lmaydigan mahsulotlar (masalan, tarvuz, qovun) uchun prognoz
+            ko&apos;rsatilmaydi. Prognoz — bu taxmin, kafolat emas.
+          </p>
+        </div>
+      </section>
+
+      {/* Founder + timeline */}
+      <section className="py-16 grid lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-4">
+          <p className="kicker">Jamoa</p>
+          <div className="mt-6 flex items-center gap-4">
+            <span className="w-14 h-14 rounded-full bg-ink text-paper font-display text-2xl flex items-center justify-center">OX</span>
+            <div>
+              <p className="text-lg text-ink">Ozodbek Xasanboyev</p>
+              <p className="text-sm text-muted">Asoschi va dasturchi</p>
+            </div>
+          </div>
+          <p className="mt-5 text-[15px] text-ink-2 leading-relaxed">
+            EconUz platformasining asoschisi va bosh dasturchisi. Frontend, backend va ma&apos;lumotlar tizimini mustaqil
+            ravishda ishlab chiqadi.
+          </p>
+          <Link href="/aloqa" className="link text-[15px] inline-block mt-5">Bog&apos;lanish</Link>
+        </div>
+        <ol className="lg:col-span-8 border-t border-ink">
+          {timeline.map(([date, title, text]) => (
+            <li key={title} className="grid sm:grid-cols-[11rem_1fr] gap-2 sm:gap-6 py-5 border-b border-line">
+              <p className="kicker pt-1">{date}</p>
+              <div>
+                <p className="text-lg text-ink">{title}</p>
+                <p className="text-[15px] text-ink-2 mt-1">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </PageShell>
   );
 }

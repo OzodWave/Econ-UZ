@@ -18,24 +18,24 @@ type Tier = {
 const TIERS: Tier[] = [
   {
     name: "Bepul",
-    who: "Narxlarni kuzatib borish uchun",
+    who: "Hozir hamma uchun ochiq",
     monthly: 0,
     yearly: 0,
-    cta: "Bepul boshlash",
-    features: ["20 ta mahsulotni kuzatish", "Kunlik narxlar", "30 kunlik tarix", "Haftalik email xulosa"],
+    cta: "Narxlarni ko'rish",
+    features: ["41 mahsulot, 14 hudud", "2013-yildan beri oylik tarix", "Markaziy bank kurslari", "Oylik email xulosa"],
   },
   {
     name: "Pro",
     who: "Tadbirkorlar va xaridorlar uchun",
     monthly: 49000,
     yearly: 39000,
-    cta: "Pro'ni sinab ko'rish",
+    cta: "Kutish ro'yxatiga yozilish",
     featured: true,
     features: [
-      "Barcha mahsulotlar",
-      "1 yillik narx tarixi",
-      "Viloyatlar bo'yicha taqqoslash",
+      "Bepul tarifdagi hamma narsa",
       "Telegram orqali narx ogohlantirishlari",
+      "Viloyat bo'yicha oylik hisobot",
+      "Excel / CSV eksport",
       "Prognozlar va oraliqlar",
     ],
   },
@@ -45,18 +45,18 @@ const TIERS: Tier[] = [
     monthly: 249000,
     yearly: 199000,
     cta: "Biz bilan bog'lanish",
-    features: ["Pro'dagi hamma narsa", "5 tagacha foydalanuvchi", "Excel / CSV eksport", "API orqali ulanish", "Shaxsiy menejer"],
+    features: ["Pro'dagi hamma narsa", "5 tagacha foydalanuvchi", "API orqali ulanish", "Maxsus mahsulotlar ro'yxati", "Shaxsiy menejer"],
   },
 ];
 
 const FAQ = [
   [
     "Ma'lumotlar qayerdan olinadi?",
-    "Hozir sayt beta rejimida va namunaviy ma'lumotlarni ko'rsatadi. Rasmiy statistika hamda bozorlardagi muntazam kuzatuvlar ulanmoqda — har bir narx yonida manba va sana ko'rsatiladi.",
+    "Bozor narxlari va inflyatsiya — Statistika agentligining ochiq ma'lumotlar portali (siat.stat.uz), har oy yangilanadi. Valyuta kurslari — Markaziy bank (cbu.uz), har kuni.",
   ],
-  ["Qanday to'lash mumkin?", "Click, Payme yoki Uzcard/Humo kartasi orqali. Biznes tarifi uchun bank o'tkazmasi ham mumkin."],
-  ["Obunani bekor qilsam nima bo'ladi?", "Istalgan vaqtda bekor qilasiz, to'langan davr oxirigacha hamma imkoniyatlar ochiq qoladi."],
-  ["Bepul tarif muddatsizmi?", "Ha. Bepul tarif vaqt bilan cheklanmagan, faqat kuzatiladigan mahsulotlar soni cheklangan."],
+  ["Narxlar qanchalik yangi?", "Statistika agentligi oylik narxlarni keyingi oyning o'rtalarida e'lon qiladi. Sahifada har doim qaysi oyning ma'lumoti ekanligi yozilgan."],
+  ["Pullik tariflar qachon ishga tushadi?", "Tez orada. Kutish ro'yxatiga yozilsangiz, birinchilardan bo'lib xabar beramiz va chegirma taklif qilamiz."],
+  ["Bepul tarif muddatsizmi?", "Ha. Saytdagi barcha narxlar, grafiklar va hududlar bo'yicha taqqoslash bepul va ro'yxatdan o'tishsiz ochiq."],
 ];
 
 export default function Pricing() {
@@ -68,7 +68,7 @@ export default function Pricing() {
         <div className="grid lg:grid-cols-12 gap-6 mb-12 items-end">
           <div className="lg:col-span-8">
             <p className="kicker">04 — Tariflar</p>
-            <h2 className="font-display text-5xl sm:text-6xl leading-[1] text-ink mt-6">Oddiy narxlar. Yashirin to&apos;lovsiz.</h2>
+            <h2 className="font-display text-5xl sm:text-6xl leading-[1] text-ink mt-6">Asosiysi bepul. Qo&apos;shimchasi — tez orada.</h2>
           </div>
           <div className="lg:col-span-4 lg:justify-self-end">
             <div role="group" aria-label="To'lov davri" className="inline-flex p-1 rounded-full border border-line bg-card text-sm">
@@ -104,7 +104,11 @@ export default function Pricing() {
               >
                 <div className="flex items-center justify-between">
                   <h3 className={`text-lg font-medium ${dark ? "text-paper" : "text-ink"}`}>{t.name}</h3>
-                  {dark && <span className="font-mono text-[10px] uppercase tracking-wider bg-apricot text-ink rounded px-1.5 py-0.5">Ko&apos;p tanlanadi</span>}
+                  {t.monthly > 0 && (
+                    <span className={`font-mono text-[10px] uppercase tracking-wider rounded px-1.5 py-0.5 ${dark ? "bg-apricot text-ink" : "bg-paper-2 text-ink-2 border border-line"}`}>
+                      Tez orada
+                    </span>
+                  )}
                 </div>
                 <p className={`text-sm mt-1 ${dark ? "text-paper/60" : "text-muted"}`}>{t.who}</p>
                 <p className="mt-8 flex items-baseline gap-2">
@@ -114,10 +118,10 @@ export default function Pricing() {
                   <span className={`text-sm ${dark ? "text-paper/60" : "text-muted"}`}>so&apos;m / oy</span>
                 </p>
                 <p className={`text-xs mt-2 h-4 ${dark ? "text-paper/50" : "text-muted"}`}>
-                  {price > 0 && yearly ? `Yiliga ${fmt(price * 12)} so'm` : price > 0 ? "Oyma-oy to'lov" : "Har doim bepul"}
+                  {price > 0 && yearly ? `Yiliga ${fmt(price * 12)} so'm` : price > 0 ? "Taxminiy narx" : "Ro'yxatdan o'tish shart emas"}
                 </p>
                 <Link
-                  href={t.name === "Biznes" ? "/aloqa" : "/kirish"}
+                  href={t.monthly === 0 ? "/#narxlar" : `/aloqa?mavzu=${encodeURIComponent(t.name + " tarif")}`}
                   className={`btn mt-7 !w-full ${dark ? "bg-paper text-ink border border-paper hover:bg-apricot hover:border-apricot" : "btn-line"}`}
                 >
                   {t.cta}

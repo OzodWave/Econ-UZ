@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categories } from "@/lib/data";
+import { catalogGroups as categories } from "@/lib/catalog";
 
 const COLS: { title: string; links: [string, string][] }[] = [
   { title: "Narxlar", links: categories.map((c) => [c.name, `/category/${c.slug}`] as [string, string]) },
@@ -16,7 +16,6 @@ const COLS: { title: string; links: [string, string][] }[] = [
     links: [
       ["Loyiha haqida", "/haqida"],
       ["Aloqa", "/aloqa"],
-      ["Kirish", "/kirish"],
     ],
   },
 ];
@@ -28,6 +27,9 @@ export default function Footer() {
         <div className="col-span-2 md:col-span-5">
           <p className="text-[17px] leading-relaxed text-ink-2 max-w-sm">
             EconUz — O&apos;zbekiston bozoridagi narxlarni kuzatadigan mustaqil loyiha. Toshkentda qilingan.
+          </p>
+          <p className="text-sm text-muted mt-4 max-w-sm">
+            Narxlar va inflyatsiya: Statistika agentligi (siat.stat.uz). Valyuta kurslari: Markaziy bank (cbu.uz).
           </p>
           <p className="kicker mt-6">Savol yoki taklif:</p>
           <Link href="/aloqa" className="link text-[17px] mt-1 inline-block">Bizga yozing</Link>
@@ -50,7 +52,7 @@ export default function Footer() {
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 mt-16 flex flex-col sm:flex-row justify-between gap-2 text-xs text-muted border-t border-line pt-5">
         <span>© {new Date().getFullYear()} EconUz</span>
-        <span>Namunaviy ma&apos;lumotlar. Investitsiya maslahati emas.</span>
+        <span>Rasmiy ochiq ma&apos;lumotlar asosida. Investitsiya maslahati emas.</span>
       </div>
 
       {/* Oversized wordmark, cropped by the page edge */}

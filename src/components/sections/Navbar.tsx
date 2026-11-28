@@ -4,19 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, Sun, Moon, Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
-import { categories, getTopMovers } from "@/lib/data";
-import { fmt } from "@/lib/format";
+import { catalogGroups as categories, catalogProducts, GROUP_COLOR as CAT_COLOR, catalogPeriod } from "@/lib/catalog";
+import { fmt, fmtMonth, unitLabel } from "@/lib/format";
 import { useTheme } from "@/hooks/useTheme";
 import Logo from "@/components/ui/Logo";
 import SearchModal from "@/components/ui/SearchModal";
 import Change from "@/components/ui/Change";
-
-const CAT_COLOR: Record<string, string> = {
-  "oziq-ovqat": "#C2573A",
-  qurilish: "#5B6B73",
-  tekstil: "#3E4F8A",
-  elektronika: "#0F6E6A",
-};
 
 const links = [
   { name: "Dashboard", href: "/dashboard" },
@@ -25,7 +18,7 @@ const links = [
   { name: "Aloqa", href: "/aloqa" },
 ];
 
-const featured = getTopMovers(1).gainers[0];
+const featured = [...catalogProducts].filter((p) => p.group !== "yem").sort((a, b) => b.m1 - a.m1)[0];
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -85,9 +78,11 @@ export default function Navbar() {
       <div className="bg-[#17160F] text-[#F5F2EA]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-9 flex items-center justify-center gap-2 text-[13px]">
           <span className="font-mono text-[10px] uppercase tracking-wider bg-apricot text-ink rounded px-1.5 py-0.5">Beta</span>
-          <span className="text-[#F5F2EA]/80 truncate">Hozircha namunaviy ma&apos;lumotlar — rasmiy manbalar ulanmoqda.</span>
-          <Link href="/haqida" className="hidden sm:inline text-[#F5F2EA] underline underline-offset-4 decoration-[#F5F2EA]/30 hover:decoration-[#F5F2EA]">
-            Batafsil
+          <span className="text-[#F5F2EA]/80 truncate">
+            Bozor narxlari: Statistika agentligi, {fmtMonth(catalogPeriod)} · Valyuta: Markaziy bank
+          </span>
+          <Link href="/haqida#manbalar" className="hidden sm:inline text-[#F5F2EA] underline underline-offset-4 decoration-[#F5F2EA]/30 hover:decoration-[#F5F2EA]">
+            Manbalar
           </Link>
         </div>
       </div>
@@ -145,11 +140,8 @@ export default function Navbar() {
             <button type="button" onClick={toggle} className="glass-circle w-9 h-9" aria-label={isDark ? "Yorug' rejim" : "Qorong'i rejim"}>
               {isDark ? <Sun size={16} /> : <Moon size={16} />}
             </button>
-            <Link href="/kirish" className="hidden sm:block px-3 py-2 text-[15px] text-ink-2 hover:text-ink">
-              Kirish
-            </Link>
-            <Link href="/kirish" className="hidden sm:inline-flex btn btn-ink !py-2.5 !px-4 !text-sm">
-              Bepul boshlash
+            <Link href="/#ogohlantirish" className="hidden sm:inline-flex btn btn-ink !py-2.5 !px-4 !text-sm">
+              Ogohlantirish olish
             </Link>
             <button
               type="button"
@@ -166,22 +158,28 @@ export default function Navbar() {
         {megaOpen && (
           <div className="hidden lg:block absolute inset-x-0 top-full border-b border-line bg-paper" onMouseEnter={open}>
             <div className="max-w-7xl mx-auto px-8 py-8 grid grid-cols-12 gap-8 rise" style={{ animationDuration: ".25s" }}>
-              <div className="col-span-9 grid grid-cols-4 gap-8">
+              <div className="col-span-9 grid grid-cols-4 gap-x-8 gap-y-7">
                 {categories.map((c) => (
-                  <div key={c.id}>
+                  <div key={c.slug}>
                     <Link href={`/category/${c.slug}`} className="group flex items-center gap-2 mb-3">
                       <span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: CAT_COLOR[c.slug] }} />
                       <span className="font-medium text-ink group-hover:underline underline-offset-4">{c.name}</span>
                     </Link>
-                    <p className="kicker mb-3">{c.productCount} mahsulot</p>
                     <ul className="space-y-1.5">
-                      {c.subCategories.map((s) => (
-                        <li key={s.slug}>
-                          <Link href={`/category/${c.slug}?tab=${s.slug}`} className="text-sm text-ink-2 hover:text-ink">
-                            {s.name}
+                      {catalogProducts.filter((p) => p.group === c.slug).slice(0, 5).map((p) => (
+                        <li key={p.slug}>
+                          <Link href={`/product/${p.slug}`} className="text-sm text-ink-2 hover:text-ink">
+                            {p.name}
                           </Link>
                         </li>
                       ))}
+                      {c.count > 5 && (
+                        <li>
+                          <Link href={`/category/${c.slug}`} className="text-sm text-muted hover:text-ink">
+                            yana {c.count - 5} ta →
+                          </Link>
+                        </li>
+                      )}
                     </ul>
                   </div>
                 ))}
@@ -192,13 +190,13 @@ export default function Navbar() {
                   className="col-span-3 group rounded-[14px] bg-paper-2 p-5 flex flex-col justify-between min-h-[220px]"
                 >
                   <div>
-                    <p className="kicker">Hafta yetakchisi</p>
+                    <p className="kicker">{fmtMonth(catalogPeriod)} · eng ko&apos;p qimmatlagan</p>
                     <p className="font-display text-3xl mt-3 leading-tight text-ink">{featured.name}</p>
                   </div>
                   <div className="flex items-end justify-between">
                     <div>
-                      <p className="font-mono text-xl tabular-nums text-ink">{fmt(featured.price)} so&apos;m</p>
-                      <Change value={featured.change} className="text-sm" />
+                      <p className="font-mono text-xl tabular-nums text-ink">{fmt(featured.price)} so&apos;m <span className="text-sm text-muted">/{unitLabel(featured.unit)}</span></p>
+                      <Change value={featured.m1} className="text-sm" />
                     </div>
                     <ArrowUpRight size={20} className="text-ink-2 group-hover:text-ink group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
@@ -222,11 +220,11 @@ export default function Navbar() {
             <p className="kicker mb-3">Narxlar</p>
             <ul className="mb-8 border-t border-line">
               {categories.map((c) => (
-                <li key={c.id} className="border-b border-line">
+                <li key={c.slug} className="border-b border-line">
                   <Link href={`/category/${c.slug}`} className="flex items-center gap-3 py-3.5 text-lg text-ink">
                     <span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: CAT_COLOR[c.slug] }} />
                     {c.name}
-                    <span className="ml-auto font-mono text-xs text-muted">{c.productCount}</span>
+                    <span className="ml-auto font-mono text-xs text-muted">{c.count}</span>
                   </Link>
                 </li>
               ))}
@@ -241,9 +239,8 @@ export default function Navbar() {
               ))}
             </ul>
           </div>
-          <div className="p-5 border-t border-line grid grid-cols-2 gap-3">
-            <Link href="/kirish" className="btn btn-line">Kirish</Link>
-            <Link href="/kirish" className="btn btn-ink">Bepul boshlash</Link>
+          <div className="p-5 border-t border-line">
+            <Link href="/#ogohlantirish" onClick={() => setMobileOpen(false)} className="btn btn-ink w-full">Ogohlantirish olish</Link>
           </div>
         </div>
       )}

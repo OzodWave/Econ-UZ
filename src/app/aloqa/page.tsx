@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { sendLead } from "@/lib/leads";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
-  Phone,
   Send,
-  MapPin,
   Clock,
   ChevronDown,
   CheckCircle,
@@ -18,23 +17,14 @@ import ScrollToTop from "@/components/ui/ScrollToTop";
 import GlassInput from "@/components/ui/GlassInput";
 import { useInView } from "@/hooks/useInView";
 
-function TelegramIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 2L11 13" /><path d="M22 2L15 22L11 13L2 9L22 2Z" />
-    </svg>
-  );
-}
-
-const contactInfo = [
-  { icon: Mail, label: "Email", value: "info@econuz.uz", href: "mailto:info@econuz.uz" },
-  { icon: Phone, label: "Telefon", value: "+998 71 123 45 67", href: "tel:+998711234567" },
-  { icon: TelegramIcon, label: "Telegram", value: "@econuz_support", href: "https://t.me/econuz_support" },
-  { icon: MapPin, label: "Manzil", value: "Toshkent sh., Amir Temur ko'chasi 1", href: "#" },
-];
+// Add real contact details here once they exist (email, Telegram, phone).
+const contactInfo: { icon: React.ElementType; label: string; value: string; href: string }[] = [];
 
 const mavzuOptions = [
   "Umumiy savol",
+  "Pro tarif",
+  "Biznes tarif",
+  "Ma'lumotlardagi xato",
   "Texnik yordam",
   "Hamkorlik",
   "Reklama",
@@ -48,23 +38,23 @@ const faqItems = [
   },
   {
     q: "Narxlar qayerdan olinadi?",
-    a: "Hozir sayt beta rejimida va namunaviy ma'lumotlarni ko'rsatadi. Rasmiy statistika va bozorlardagi kuzatuvlar ulanmoqda — har bir narx yonida manba va sana ko'rsatiladi.",
+    a: "Bozor narxlari va inflyatsiya — Statistika agentligining ochiq ma'lumotlar portali (siat.stat.uz): 14 hudud bozorlaridagi o'rtacha narxlar, har oy. Valyuta kurslari — Markaziy bank (cbu.uz), har kuni.",
   },
   {
     q: "Prognozlar qanchalik aniq?",
-    a: "Prognoz — bu taxmin, kafolat emas. Model narx tarixi va mavsumiylikka asoslanadi va har doim ehtimoliy oraliq bilan ko'rsatiladi. Aniqlik ko'rsatkichini haqiqiy ma'lumotlar ulangandan keyin e'lon qilamiz.",
+    a: "Prognoz — bu statistik taxmin, kafolat emas. U oxirgi olti yillik mavsumiylik va bir yillik trendga asoslanadi va har doim 90% ehtimoliy oraliq bilan ko'rsatiladi. Mavsumi juda beqaror mahsulotlar (tarvuz, qovun) uchun prognoz ko'rsatilmaydi.",
   },
   {
     q: "Platforma bepulmi?",
-    a: "Ha, asosiy funksiyalar bepul. Premium rejalar qo'shimcha imkoniyatlar — kengaytirilgan prognozlar, API kirish va shaxsiy hisobotlar bilan ta'minlaydi.",
+    a: "Ha. Barcha narxlar, grafiklar va hududlar bo'yicha taqqoslash bepul va ro'yxatdan o'tishsiz ochiq. Pullik tariflar (ogohlantirishlar, eksport, API) tez orada.",
   },
   {
     q: "Mobil ilova bormi?",
-    a: "Hozirda mobil ilova ishlab chiqilmoqda. 2026-yil 3-chorakda iOS va Android uchun chiqarilishi rejalashtirilgan.",
+    a: "Hozircha yo'q. Sayt telefonda to'liq ishlaydi — uni bosh ekranga qo'shib, ilova kabi ochishingiz mumkin.",
   },
   {
     q: "Hamkorlik qanday qilish mumkin?",
-    a: "Hamkorlik bo'yicha info@econuz.uz manziliga yozing yoki ushbu sahifadagi aloqa formasidan foydalaning. Biz barcha takliflarni ko'rib chiqamiz.",
+    a: "Ushbu sahifadagi formada \"Hamkorlik\" mavzusini tanlab yozing. Barcha takliflarni ko'rib chiqamiz.",
   },
 ];
 
@@ -77,6 +67,14 @@ export default function AloqaPage() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+
+  // /aloqa?mavzu=Pro%20tarif preselects the subject (used by the pricing cards)
+  useEffect(() => {
+    const m = new URLSearchParams(window.location.search).get("mavzu");
+    if (m && mavzuOptions.includes(m)) setFormData((prev) => ({ ...prev, subject: m }));
+  }, []);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const { ref: faqRef, inView: faqInView } = useInView(0.1);
 
@@ -91,17 +89,26 @@ export default function AloqaPage() {
   }, [formData]);
 
   const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
+    async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       const errs = validate();
       setErrors(errs);
       if (Object.keys(errs).length > 0) return;
 
+      const honeypot = String(new FormData(e.currentTarget).get("website") ?? "");
+      setSending(true);
+      setSendError(null);
+      const err = await sendLead({ type: "contact", ...formData, website: honeypot });
+      setSending(false);
+      if (err) {
+        setSendError(err);
+        return;
+      }
       setToast(true);
       setFormData({ name: "", email: "", subject: "Umumiy savol", message: "" });
       setTimeout(() => setToast(false), 4000);
     },
-    [validate],
+    [validate, formData],
   );
 
   const updateField = useCallback(
@@ -217,14 +224,19 @@ export default function AloqaPage() {
                     </div>
                     {errors.message && <p className="text-xs text-danger mt-1">{errors.message}</p>}
                   </div>
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+                  {sendError && (
+                    <p className="text-sm text-danger" role="alert">{sendError}</p>
+                  )}
                   <button
                     type="submit"
+                    disabled={sending}
                     className="glass-btn-accent w-full !py-3 !text-base"
                     data-glass-glow=""
                   >
                     <span className="glass-btn-content flex items-center justify-center gap-2">
                       <Send size={16} />
-                      Yuborish
+                      {sending ? "Yuborilmoqda…" : "Yuborish"}
                     </span>
                     <span className="glass-shine-sweep" />
                   </button>
@@ -262,6 +274,14 @@ export default function AloqaPage() {
                   </a>
                 );
               })}
+
+              <div className="glass-card p-5">
+                <p className="text-sm font-medium text-foreground">Xabaringiz qayerga boradi?</p>
+                <p className="text-sm text-muted mt-1.5 leading-relaxed">
+                  Forma orqali yuborilgan har bir xabar to&apos;g&apos;ridan-to&apos;g&apos;ri EconUz jamoasining Telegram chatiga
+                  tushadi. Odatda bir ish kuni ichida email orqali javob beramiz.
+                </p>
+              </div>
 
               <div className="glass-card p-5" data-glass-glow="">
                 <div className="flex items-start gap-4">

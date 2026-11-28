@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, CornerDownLeft } from "lucide-react";
-import { products, categories } from "@/lib/data";
-import { fmt } from "@/lib/format";
+import { catalogProducts as products, catalogGroups } from "@/lib/catalog";
+import { fmt, unitLabel } from "@/lib/format";
 
-const catName = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
+const catName = Object.fromEntries(catalogGroups.map((c) => [c.slug, c.name]));
 
 export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [query, setQuery] = useState("");
@@ -61,7 +61,7 @@ export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onCl
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Mahsulot nomi: guruch, sement, smartfon…"
+            placeholder="Mahsulot nomi: guruch, piyoz, mol go'shti…"
             className="w-full bg-transparent py-4 text-[15px] text-ink placeholder:text-muted outline-none"
           />
           <kbd className="kicker border border-line rounded px-1.5 py-0.5">esc</kbd>
@@ -69,7 +69,7 @@ export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onCl
         <p className="kicker px-5 pt-4 pb-2">{query ? `${results.length} ta natija` : "Ommabop"}</p>
         <ul ref={listRef} className="pb-2 max-h-[50vh] overflow-y-auto">
           {results.map((p, i) => (
-            <li key={p.id}>
+            <li key={p.slug}>
               <Link
                 href={`/product/${p.slug}`}
                 onClick={onClose}
@@ -78,10 +78,10 @@ export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onCl
               >
                 <span className="min-w-0">
                   <span className="block text-[15px] text-ink truncate">{p.name}</span>
-                  <span className="block text-xs text-muted">{catName[p.category]}</span>
+                  <span className="block text-xs text-muted">{catName[p.group]}</span>
                 </span>
                 <span className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono text-sm tabular-nums text-ink">{fmt(p.price)}</span>
+                  <span className="font-mono text-sm tabular-nums text-ink">{fmt(p.price)} <span className="text-muted text-xs">/{unitLabel(p.unit)}</span></span>
                   {i === active && <CornerDownLeft size={14} className="text-muted" />}
                 </span>
               </Link>
