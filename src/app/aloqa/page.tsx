@@ -239,7 +239,7 @@ export default function AloqaPage() {
               transition={{ duration: 0.35, delay: 0.2 }}
               className="lg:col-span-2 space-y-4"
             >
-              {contactInfo.map((item, i) => {
+              {contactInfo.map((item) => {
                 const Icon = item.icon;
                 return (
                   <a

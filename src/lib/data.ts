@@ -91,8 +91,10 @@ const variantLabels = [
   "Yangi hosil",
 ];
 
-const today = new Date();
-today.setHours(0, 0, 0, 0);
+// "Today" is the current UTC calendar day, expressed as a local midnight, so the
+// server (UTC) and a browser in Tashkent (UTC+5) build identical series.
+const now = new Date();
+const today = new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
 function hashString(value: string): number {
   let hash = 2166136261;
@@ -113,7 +115,9 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function toIsoDate(date: Date): string {
-  return date.toISOString().split("T")[0];
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${m}-${d}`;
 }
 
 function buildHistory(template: ProductTemplate, uniqueSeed: string, days = 365): PricePoint[] {

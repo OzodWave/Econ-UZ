@@ -12,3 +12,18 @@ export function fmtDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d}-${MONTHS[m - 1]}, ${y}`;
 }
+
+/** Number with fixed decimals and space-grouped thousands: 12 750.25 */
+export function fmtNum(n: number, decimals = 0): string {
+  const [int, frac] = Math.abs(n).toFixed(decimals).split(".");
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return `${n < 0 ? "−" : ""}${grouped}${frac ? "." + frac : ""}`;
+}
+
+const SHORT = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
+
+/** "28-noy" (or "28-noy, 2026" with year) from an ISO date. */
+export function fmtDay(iso: string, withYear = false): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return `${d}-${SHORT[m - 1]}${withYear ? `, ${y}` : ""}`;
+}

@@ -34,6 +34,7 @@ import {
   getSupplyDemandSeries,
   getSubCategoryName,
 } from "@/lib/data";
+import { fmt, fmtDay } from "@/lib/format";
 
 const timeFilters = [
   { label: "1H", days: 7 },
@@ -45,15 +46,11 @@ const timeFilters = [
 ];
 
 function formatPrice(value: number, unit: string): string {
-  return `${value.toLocaleString()} so'm/${unit}`;
+  return `${fmt(value)} so'm/${unit}`;
 }
 
 function formatDateLabel(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString("uz-UZ", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  return fmtDay(isoDate, true);
 }
 
 export default function ProductDetailPage() {
@@ -110,7 +107,6 @@ export default function ProductDetailPage() {
   const forecastData = forecast.points.slice(
     Math.max(0, forecast.points.length - (365 + 90)),
   );
-  const forecastCutoff = product.history.length + forecastMode;
   const pieColors = ["#0F6E6A", "#ECA43A", "#5B6B73", "#1F7A4D"];
 
   const statusStyle: Record<string, string> = {
@@ -200,13 +196,13 @@ export default function ProductDetailPage() {
                   </defs>
                   <Tooltip
                     contentStyle={{
-                      background: "rgba(15, 15, 24, 0.82)",
-                      border: "1px solid rgba(255,255,255,0.16)",
+                      background: "rgb(var(--card))",
+                      border: "1px solid rgb(var(--line))",
                       borderRadius: "12px",
                     }}
                     labelFormatter={(label) => formatDateLabel(String(label))}
-                    formatter={(value: number) => [
-                      `${Number(value).toLocaleString()} so'm/${product.unit}`,
+                    formatter={(value) => [
+                      `${fmt(Number(value))} so'm/${product.unit}`,
                       "Narx",
                     ]}
                   />
@@ -228,19 +224,19 @@ export default function ProductDetailPage() {
             <div className="glass-card p-5">
               <p className="text-sm text-muted">O&apos;rtacha narx (30 kun)</p>
               <p className="mt-2 text-2xl font-heading font-bold text-foreground dark:text-white tabular-nums">
-                {stats.average.toLocaleString()} so&apos;m
+                {fmt(stats.average)} so&apos;m
               </p>
             </div>
             <div className="glass-card p-5">
               <p className="text-sm text-muted">Eng yuqori (30 kun)</p>
               <p className="mt-2 text-2xl font-heading font-bold text-success tabular-nums">
-                {stats.max.toLocaleString()} so&apos;m
+                {fmt(stats.max)} so&apos;m
               </p>
             </div>
             <div className="glass-card p-5">
               <p className="text-sm text-muted">Eng past (30 kun)</p>
               <p className="mt-2 text-2xl font-heading font-bold text-danger tabular-nums">
-                {stats.min.toLocaleString()} so&apos;m
+                {fmt(stats.min)} so&apos;m
               </p>
             </div>
             <div className="glass-card p-5">
@@ -296,13 +292,13 @@ export default function ProductDetailPage() {
                           <YAxis hide domain={["dataMin - 500", "dataMax + 500"]} />
                           <Tooltip
                             contentStyle={{
-                              background: "rgba(15, 15, 24, 0.82)",
-                              border: "1px solid rgba(255,255,255,0.16)",
+                              background: "rgb(var(--card))",
+                              border: "1px solid rgb(var(--line))",
                               borderRadius: "12px",
                             }}
                             labelFormatter={(label) => formatDateLabel(String(label))}
-                            formatter={(value: number, name: string) => [
-                              `${Number(value).toLocaleString()} so'm/${product.unit}`,
+                            formatter={(value, name) => [
+                              `${fmt(Number(value))} so'm/${product.unit}`,
                               name === "price" ? "Tarixiy" : name === "forecast" ? "Bashorat" : name,
                             ]}
                           />
@@ -348,19 +344,19 @@ export default function ProductDetailPage() {
                       <p className="flex justify-between text-muted">
                         <span>1 oyda</span>
                         <span className="text-foreground dark:text-white tabular-nums">
-                          {forecast.summary.oneMonth.toLocaleString()} so&apos;m
+                          {fmt(forecast.summary.oneMonth)} so&apos;m
                         </span>
                       </p>
                       <p className="flex justify-between text-muted">
                         <span>5 oyda</span>
                         <span className="text-foreground dark:text-white tabular-nums">
-                          {forecast.summary.fiveMonths.toLocaleString()} so&apos;m
+                          {fmt(forecast.summary.fiveMonths)} so&apos;m
                         </span>
                       </p>
                       <p className="flex justify-between text-muted">
                         <span>1 yilda</span>
                         <span className="text-foreground dark:text-white tabular-nums">
-                          {forecast.summary.oneYear.toLocaleString()} so&apos;m
+                          {fmt(forecast.summary.oneYear)} so&apos;m
                         </span>
                       </p>
                     </div>
@@ -407,8 +403,8 @@ export default function ProductDetailPage() {
                     <YAxis tick={{ fill: "#807C6E", fontSize: 12 }} />
                     <Tooltip
                       contentStyle={{
-                        background: "rgba(15, 15, 24, 0.82)",
-                        border: "1px solid rgba(255,255,255,0.16)",
+                        background: "rgb(var(--card))",
+                        border: "1px solid rgb(var(--line))",
                         borderRadius: "12px",
                       }}
                     />
@@ -441,10 +437,10 @@ export default function ProductDetailPage() {
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(value: number) => [`${value}%`, "Ulush"]}
+                      formatter={(value) => [`${value}%`, "Ulush"]}
                       contentStyle={{
-                        background: "rgba(15, 15, 24, 0.82)",
-                        border: "1px solid rgba(255,255,255,0.16)",
+                        background: "rgb(var(--card))",
+                        border: "1px solid rgb(var(--line))",
                         borderRadius: "12px",
                       }}
                     />
@@ -491,7 +487,7 @@ export default function ProductDetailPage() {
                       <tr key={row.region} className="border-b border-white/5">
                         <td className="py-3 pr-3 text-foreground dark:text-white">{row.region}</td>
                         <td className="py-3 pr-3 tabular-nums text-foreground dark:text-white">
-                          {row.price.toLocaleString()} so&apos;m
+                          {fmt(row.price)} so&apos;m
                         </td>
                         <td
                           className={`py-3 pr-3 tabular-nums font-medium ${
@@ -533,7 +529,7 @@ export default function ProductDetailPage() {
                 >
                   <h4 className="font-semibold text-foreground dark:text-white text-sm">{item.name}</h4>
                   <p className="mt-2 font-heading text-xl font-bold text-foreground dark:text-white tabular-nums">
-                    {item.price.toLocaleString()} so&apos;m
+                    {fmt(item.price)} so&apos;m
                   </p>
                   <p
                     className={`mt-1 text-sm ${item.changeType === "up" ? "text-success" : "text-danger"}`}

@@ -24,11 +24,13 @@ import {
   categories,
   getCategoryWeeklyPerformance,
   getDashboardAccuracy,
+  getDashboardSummary,
   getDashboardAlerts,
   getDashboardIndexSeries,
   getProductChangePercent,
   products,
 } from "@/lib/data";
+import { fmt, fmtDate, fmtNum } from "@/lib/format";
 
 const periodFilters = [
   { label: "1H", days: 7 },
@@ -53,7 +55,7 @@ function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value]);
-  return <>{display.toLocaleString(undefined, { maximumFractionDigits: decimals, minimumFractionDigits: decimals })}</>;
+  return <>{fmtNum(display, decimals)}</>;
 }
 
 function Sparkline({ data, color }: { data: number[]; color: string }) {
@@ -90,7 +92,7 @@ function HeatCell({
   return (
     <Link
       href={`/product/${slug}`}
-      title={`${name} • ${price.toLocaleString()} so'm • ${change >= 0 ? "+" : ""}${change.toFixed(1)}%`}
+      title={`${name} • ${fmt(price)} so'm • ${change >= 0 ? "+" : ""}${change.toFixed(1)}%`}
       className="rounded-xl border border-white/10 px-3 py-2 hover:border-accent/40 transition-all"
       style={{
         background: bg,
@@ -98,7 +100,7 @@ function HeatCell({
       }}
     >
       <p className="text-xs text-foreground dark:text-white truncate">{name}</p>
-      <p className="text-[11px] text-muted tabular-nums">{price.toLocaleString()} so&apos;m</p>
+      <p className="text-[11px] text-muted tabular-nums">{fmt(price)} so&apos;m</p>
       <p className={`text-[11px] font-semibold tabular-nums ${change >= 0 ? "text-success" : "text-danger"}`}>
         {change >= 0 ? "+" : ""}
         {change.toFixed(1)}%
@@ -110,8 +112,6 @@ function HeatCell({
 export default function DashboardPage() {
   const [selectedCategory, setSelectedCategory] = useState("hammasi");
   const [days, setDays] = useState(30);
-  const [flashTick, setFlashTick] = useState(0);
-  const [liveAdjustments, setLiveAdjustments] = useState<Record<string, number>>({});
   const [visibleLines, setVisibleLines] = useState({
     overall: true,
     "oziq-ovqat": true,
@@ -124,6 +124,7 @@ export default function DashboardPage() {
   const { ref: accuracyRef, inView: accuracyInView } = useInView(0.1);
 
   const dashboardAccuracy = useMemo(() => getDashboardAccuracy(), []);
+  const dashboardSummary = useMemo(() => getDashboardSummary(), []);
   const fullIndexData = useMemo(() => getDashboardIndexSeries(), []);
   const filteredProducts = useMemo(
     () =>
@@ -133,28 +134,10 @@ export default function DashboardPage() {
     [selectedCategory],
   );
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      const source = selectedCategory === "hammasi" ? products : filteredProducts;
-      if (!source.length) return;
-      const patch: Record<string, number> = {};
-      const count = Math.min(6, source.length);
-      for (let i = 0; i < count; i++) {
-        const idx = Math.floor(Math.random() * source.length);
-        const product = source[idx];
-        const delta = (Math.random() * 0.4 + 0.1) * (Math.random() > 0.5 ? 1 : -1);
-        patch[product.slug] = delta;
-      }
-      setLiveAdjustments((prev) => ({ ...prev, ...patch }));
-      setFlashTick((prev) => prev + 1);
-    }, 30000);
-    return () => clearInterval(id);
-  }, [filteredProducts, selectedCategory]);
-
   const adjustedProducts = useMemo(
     () =>
       filteredProducts.map((product) => {
-        const adj = liveAdjustments[product.slug] || 0;
+        const adj = 0;
         const adjustedPrice = Math.round(product.price * (1 + adj / 100));
         return {
           ...product,
@@ -162,7 +145,7 @@ export default function DashboardPage() {
           adjustedChange: getProductChangePercent(product, 7) + adj,
         };
       }),
-    [filteredProducts, liveAdjustments],
+    [filteredProducts],
   );
 
   const movers = useMemo(() => {
@@ -240,9 +223,7 @@ export default function DashboardPage() {
           ).toFixed(2),
         )
       : 0;
-  const usdBase = 12750;
-  const usdRate = Math.round(usdBase + Math.sin(flashTick / 2) * 40 + (selectedCategory === "hammasi" ? 0 : 18));
-  const usdChange = Number((Math.sin(flashTick / 3) * 0.8).toFixed(2));
+  const { usdRate, usdChange, usdSparkline } = dashboardSummary;
 
   const summaryCards = [
     {
@@ -274,7 +255,7 @@ export default function DashboardPage() {
       value: usdRate,
       suffix: " so'm",
       change: usdChange,
-      sparkline: Array.from({ length: 24 }, (_, i) => Math.round(usdRate - 30 + Math.sin(i / 4) * 22)),
+      sparkline: usdSparkline,
       decimals: 0,
     },
   ];
@@ -297,10 +278,6 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen">
       <Navbar />
-      <head>
-        <title>Bozor Dashboard | EconUz</title>
-        <meta name="description" content="O'zbekiston bozorining jonli monitoring paneli. Real vaqt narxlar, bozor indekslari, heatmap va kategoriya tahlili." />
-      </head>
       <motion.main initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="pt-10 pb-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <section className="mb-6">
@@ -311,14 +288,11 @@ export default function DashboardPage() {
                     Bozor Dashboard
                   </h1>
                   <p className="text-muted mt-2">
-                    {new Date().toLocaleDateString("uz-UZ", { day: "2-digit", month: "long", year: "numeric" })}
+                    {fmtDate(products[0]?.history.at(-1)?.date ?? "")}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="glass-pill !text-xs !py-1.5 !px-3">
-                    <span className="inline-flex w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2" />
-                    Auto-refresh
-                  </span>
+                  <span className="glass-pill !text-xs !py-1.5 !px-3">Namunaviy ma&apos;lumot</span>
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
@@ -404,11 +378,11 @@ export default function DashboardPage() {
                   <YAxis hide domain={["dataMin - 1", "dataMax + 1"]} />
                   <Tooltip
                     contentStyle={{
-                      background: "rgba(15, 15, 24, 0.82)",
-                      border: "1px solid rgba(255,255,255,0.16)",
+                      background: "rgb(var(--card))",
+                      border: "1px solid rgb(var(--line))",
                       borderRadius: "12px",
                     }}
-                    formatter={(value: number, name: string) => [`${Number(value).toFixed(2)}`, name]}
+                    formatter={(value, name) => [`${Number(value).toFixed(2)}`, name]}
                   />
                   {lineMeta.map((line) => {
                     if (!visibleLines[line.key as keyof typeof visibleLines]) return null;
@@ -523,7 +497,7 @@ export default function DashboardPage() {
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip formatter={(value: number) => [`${Number(value).toFixed(2)}%`, "Haftalik"]} />
+                    <Tooltip formatter={(value) => [`${Number(value).toFixed(2)}%`, "Haftalik"]} />
                     <Bar dataKey="change" radius={[0, 6, 6, 0]}>
                       {categoryPerformance.map((item) => (
                         <Cell key={item.slug} fill={item.color} />

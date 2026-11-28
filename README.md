@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EconUz
 
-## Getting Started
+O'zbekiston bozoridagi narxlarni kuzatish platformasi: oziq-ovqat, qurilish materiallari,
+tekstil va elektronika narxlari, viloyatlar bo'yicha taqqoslash, trendlar va prognozlar.
 
-First, run the development server:
+> **Beta.** Sayt hozircha namunaviy (generatsiya qilingan) ma'lumotlarni ko'rsatadi —
+> `src/lib/data.ts`. Haqiqiy manbalar ulanishi bilan bu fayl API bilan almashtiriladi.
+
+## Ishga tushirish
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (TypeScript va ESLint tekshiruvi bilan)
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tuzilma
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Yo'l | Nima |
+|---|---|
+| `src/app/` | Sahifalar: bosh sahifa, `dashboard`, `category/[slug]`, `product/[slug]`, `haqida`, `aloqa`, `kirish` |
+| `src/components/sections/` | Bosh sahifa bo'limlari, `Navbar`, `Footer` |
+| `src/components/ui/` | Kichik komponentlar: `Logo`, `Sparkline`, `Change`, `SearchModal`, `ForecastChart`, `PriceTicker` |
+| `src/lib/data.ts` | Namunaviy ma'lumotlar va hisob-kitoblar |
+| `src/lib/format.ts` | Narx va sana formatlash (server va brauzerda bir xil natija) |
+| `src/app/globals.css` | Dizayn tokenlari (ranglar, yorug'/qorong'i mavzu) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Dizayn
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Ranglar `globals.css` dagi CSS o'zgaruvchilarida (`--paper`, `--ink`, `--brand`, `--apricot`, `--up`, `--down`),
+  Tailwind ularni `bg-paper`, `text-ink`, `text-brand` kabi nomlar bilan beradi.
+- Shriftlar: sarlavhalar — Instrument Serif (`font-display`), matn — Geist, raqamlar — Geist Mono (`font-mono`).
+- Narxlar `fmt()` orqali yoziladi: `21 405`.

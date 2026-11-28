@@ -31,6 +31,7 @@ import {
   getCategoryIndexSeries,
   getCategoryProducts,
 } from "@/lib/data";
+import { fmt, fmtDay } from "@/lib/format";
 
 const iconMap: Record<string, React.ElementType> = {
   Apple,
@@ -48,12 +49,11 @@ const periodOptions = [
 ];
 
 function formatPrice(value: number, unit: string): string {
-  return `${value.toLocaleString()} so'm/${unit}`;
+  return `${fmt(value)} so'm/${unit}`;
 }
 
 function formatDay(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleDateString("uz-UZ", { day: "2-digit", month: "short" });
+  return fmtDay(iso);
 }
 
 function CategoryPageInner() {
@@ -304,12 +304,12 @@ function CategoryPageInner() {
                     </defs>
                     <Tooltip
                       contentStyle={{
-                        background: "rgba(15, 15, 25, 0.8)",
-                        border: "1px solid rgba(255,255,255,0.12)",
+                        background: "rgb(var(--card))",
+                        border: "1px solid rgb(var(--line))",
                         borderRadius: "10px",
                       }}
                       labelFormatter={(value) => formatDay(String(value))}
-                      formatter={(value: number) => [`${Number(value).toFixed(2)} indeks`, "Qiymat"]}
+                      formatter={(value) => [`${Number(value).toFixed(2)} indeks`, "Qiymat"]}
                     />
                     <Area
                       type="monotone"
