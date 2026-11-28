@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, User, CheckCircle } from "lucide-react";
 import Link from "next/link";
+import Logo from "@/components/ui/Logo";
 import GlassInput from "@/components/ui/GlassInput";
 
 function TelegramIcon({ size = 18 }: { size?: number }) {
@@ -141,22 +142,13 @@ export default function KirishPage() {
         className="w-full max-w-[480px]"
       >
         {/* Logo */}
-        <Link href="/" className="flex items-center justify-center gap-2 mb-8">
-          <svg width="32" height="32" viewBox="0 0 28 28">
-            <rect x="2" y="16" width="4" height="10" rx="1" fill="#6366F1" opacity="0.6" />
-            <rect x="8" y="10" width="4" height="16" rx="1" fill="#6366F1" opacity="0.8" />
-            <rect x="14" y="4" width="4" height="22" rx="1" fill="#6366F1" />
-            <rect x="20" y="8" width="4" height="18" rx="1" fill="#6366F1" opacity="0.9" />
-          </svg>
-          <span className="font-heading text-2xl font-bold">
-            <span className="text-foreground dark:text-white">Econ</span>
-            <span className="text-accent">Uz</span>
-          </span>
-        </Link>
+        <div className="flex justify-center mb-8">
+          <Logo />
+        </div>
 
         <div className="glass-card p-6 sm:p-8">
           {/* Tab Switcher */}
-          <div className="flex gap-1 p-1 rounded-full bg-white/5 border border-white/10 mb-6">
+          <div className="flex gap-1 p-1 rounded-full bg-paper-2 border border-line mb-6">
             {(["login", "register"] as const).map((tab) => (
               <button
                 key={tab}

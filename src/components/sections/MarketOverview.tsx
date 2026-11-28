@@ -1,152 +1,59 @@
-"use client";
+import Link from "next/link";
+import { getTopMovers } from "@/lib/data";
+import { fmt } from "@/lib/format";
 
-import { motion } from "framer-motion";
-import { useInView } from "@/hooks/useInView";
-import { topGainers, topLosers } from "@/lib/data";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  ResponsiveContainer,
-  Tooltip,
-  LabelList,
-} from "recharts";
-
-const gainersData = topGainers.map((d) => ({ ...d, fill: "#10B981" }));
-const losersData = topLosers.map((d) => ({
-  ...d,
-  absChange: Math.abs(d.change),
-  fill: "#EF4444",
-}));
-
-/* Custom glass tooltip */
-function GlassTooltipContent({ active, payload, formatter }: { active?: boolean; payload?: Array<{ value: number }>; formatter: (v: number) => [string, string] }) {
-  if (!active || !payload?.[0]) return null;
-  const [label, desc] = formatter(payload[0].value);
+function MoverTable({ title, note, rows, up }: {
+  title: string;
+  note: string;
+  rows: { name: string; slug: string; change: number; price: number }[];
+  up: boolean;
+}) {
+  const max = Math.max(...rows.map((r) => Math.abs(r.change)), 1);
   return (
-    <div className="glass-card !rounded-xl !p-0 !border-white/15" data-glass-glow="">
-      <div className="relative z-10 px-3 py-2 text-xs text-foreground dark:text-white">
-        <span className="font-semibold">{label}</span>
-        {desc && <span className="text-muted ml-1">{desc}</span>}
+    <div>
+      <div className="flex items-baseline justify-between border-b border-ink pb-3">
+        <h3 className="font-display text-3xl text-ink">{title}</h3>
+        <span className="kicker">{note}</span>
       </div>
+      <ul>
+        {rows.map((r, i) => (
+          <li key={r.slug} className="border-b border-line">
+            <Link href={`/product/${r.slug}`} className="grid grid-cols-[1.5rem_1fr_auto] sm:grid-cols-[1.5rem_1fr_7rem_5rem] items-center gap-3 py-3 group">
+              <span className="font-mono text-xs text-muted">{i + 1}</span>
+              <span className="text-[15px] text-ink truncate group-hover:underline underline-offset-4">{r.name}</span>
+              <span className="hidden sm:block font-mono text-sm tabular-nums text-ink-2 text-right">{fmt(r.price)}</span>
+              <span className="relative text-right">
+                <span
+                  className={`absolute right-0 top-1/2 -translate-y-1/2 h-5 rounded-sm ${up ? "bg-up/10" : "bg-down/10"}`}
+                  style={{ width: `${(Math.abs(r.change) / max) * 100}%` }}
+                  aria-hidden
+                />
+                <span className={`relative font-mono text-sm tabular-nums pr-1 ${up ? "text-up" : "text-down"}`}>
+                  {up ? "+" : "−"}{Math.abs(r.change).toFixed(1)}%
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
 export default function MarketOverview() {
-  const { ref, inView } = useInView(0.1);
-
+  const { gainers, losers } = getTopMovers(6);
   return (
-    <section ref={ref} id="bozor" className="py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.h2
-          initial={{ opacity: 0, y: 15 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.4 }}
-          className="font-heading text-3xl sm:text-4xl font-bold text-foreground dark:text-white text-center mb-12"
-        >
-          Bozor holati
-        </motion.h2>
-
-        <div className="grid md:grid-cols-2 gap-8">
-          {/* Top Gainers — glass card */}
-          <motion.div
-            initial={{ opacity: 0, x: -20, scale: 0.95 }}
-            animate={inView ? { opacity: 1, x: 0, scale: 1 } : {}}
-            transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="glass-card p-6" data-glass-glow="">
-              <div className="relative z-10">
-                <h3 className="font-heading font-semibold text-lg text-foreground dark:text-white mb-6 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-success" />
-                  Eng ko&apos;p o&apos;sgan narxlar
-                </h3>
-                <div className="text-muted [&_.recharts-text]:fill-current">
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={gainersData} layout="vertical" barSize={22}>
-                    <defs>
-                      <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#10B981" stopOpacity={0.3} />
-                        <stop offset="100%" stopColor="#10B981" stopOpacity={0.9} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis type="number" hide domain={[0, 22]} />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={75}
-                      tick={{ fill: "currentColor", fontSize: 13, fontWeight: 500 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip
-                      content={<GlassTooltipContent formatter={(v) => [`+${v}%`, "O'sish"]} />}
-                      cursor={{ fill: "rgba(99,102,241,0.05)" }}
-                    />
-                    <Bar dataKey="change" fill="url(#greenGrad)" radius={[0, 4, 4, 0]}>
-                      <LabelList
-                        dataKey="change"
-                        position="right"
-                        formatter={(v) => `+${v}%`}
-                        style={{ fill: "#10B981", fontSize: 12, fontWeight: 600 }}
-                      />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Top Losers — glass card */}
-          <motion.div
-            initial={{ opacity: 0, x: 20, scale: 0.95 }}
-            animate={inView ? { opacity: 1, x: 0, scale: 1 } : {}}
-            transition={{ delay: 0.25, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="glass-card p-6" data-glass-glow="">
-              <div className="relative z-10">
-                <h3 className="font-heading font-semibold text-lg text-foreground dark:text-white mb-6 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-danger" />
-                  Eng ko&apos;p tushgan narxlar
-                </h3>
-                <div className="text-muted [&_.recharts-text]:fill-current">
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={losersData} layout="vertical" barSize={22}>
-                    <defs>
-                      <linearGradient id="redGrad" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#EF4444" stopOpacity={0.3} />
-                        <stop offset="100%" stopColor="#EF4444" stopOpacity={0.9} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis type="number" hide domain={[0, 12]} />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={75}
-                      tick={{ fill: "currentColor", fontSize: 13, fontWeight: 500 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip
-                      content={<GlassTooltipContent formatter={(v) => [`-${v}%`, "Tushish"]} />}
-                      cursor={{ fill: "rgba(239,68,68,0.05)" }}
-                    />
-                    <Bar dataKey="absChange" fill="url(#redGrad)" radius={[0, 4, 4, 0]}>
-                      <LabelList
-                        dataKey="absChange"
-                        position="right"
-                        formatter={(v) => `-${v}%`}
-                        style={{ fill: "#EF4444", fontSize: 12, fontWeight: 600 }}
-                      />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+    <section className="bg-paper-2 border-y border-line">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-20 lg:py-28">
+        <div className="grid lg:grid-cols-12 gap-6 mb-14">
+          <p className="kicker lg:col-span-3 pt-3">02 — Bu hafta</p>
+          <h2 className="lg:col-span-9 font-display text-5xl sm:text-6xl leading-[1] text-ink max-w-3xl">
+            Nima qimmatladi, <em className="italic">nima arzonladi</em>.
+          </h2>
+        </div>
+        <div className="grid md:grid-cols-2 gap-12 lg:gap-16">
+          <MoverTable title="Qimmatlaganlar" note="7 kunda" rows={gainers} up />
+          <MoverTable title="Arzonlaganlar" note="7 kunda" rows={losers} up={false} />
         </div>
       </div>
     </section>

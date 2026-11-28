@@ -191,12 +191,12 @@ export default function DashboardPage() {
       change: getCategoryWeeklyPerformance(category.slug),
       color:
         category.slug === "oziq-ovqat"
-          ? "#F97316"
+          ? "#C2573A"
           : category.slug === "qurilish"
-            ? "#06B6D4"
+            ? "#5B6B73"
             : category.slug === "tekstil"
-              ? "#A855F7"
-              : "#10B981",
+              ? "#3E4F8A"
+              : "#1F7A4D",
     }));
     if (selectedCategory === "hammasi") return base;
     return base.filter((item) => item.slug === selectedCategory);
@@ -215,11 +215,11 @@ export default function DashboardPage() {
   }, [fullIndexData, days, selectedCategory]);
 
   const lineMeta = [
-    { key: "overall", label: "Umumiy indeks", color: "#6366F1" },
-    { key: "oziq-ovqat", label: "Oziq-ovqat", color: "#F97316" },
-    { key: "qurilish", label: "Qurilish", color: "#06B6D4" },
-    { key: "tekstil", label: "Tekstil", color: "#A855F7" },
-    { key: "elektronika", label: "Elektronika", color: "#10B981" },
+    { key: "overall", label: "Umumiy indeks", color: "rgb(var(--ink))" },
+    { key: "oziq-ovqat", label: "Oziq-ovqat", color: "#C2573A" },
+    { key: "qurilish", label: "Qurilish", color: "#5B6B73" },
+    { key: "tekstil", label: "Tekstil", color: "#3E4F8A" },
+    { key: "elektronika", label: "Elektronika", color: "#1F7A4D" },
   ];
 
   const marketSeries =
@@ -301,13 +301,13 @@ export default function DashboardPage() {
         <title>Bozor Dashboard | EconUz</title>
         <meta name="description" content="O'zbekiston bozorining jonli monitoring paneli. Real vaqt narxlar, bozor indekslari, heatmap va kategoriya tahlili." />
       </head>
-      <motion.main initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="pt-24 pb-32">
+      <motion.main initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="pt-10 pb-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <section className="mb-6">
             <div className="glass-card p-6 sm:p-7">
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <h1 className="font-heading text-3xl sm:text-4xl font-bold text-foreground dark:text-white">
+                  <h1 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white">
                     Bozor Dashboard
                   </h1>
                   <p className="text-muted mt-2">
@@ -357,7 +357,7 @@ export default function DashboardPage() {
                     {up ? "+" : ""}
                     {card.change.toFixed(2)}%
                   </p>
-                  <Sparkline data={card.sparkline} color={up ? "#10B981" : "#EF4444"} />
+                  <Sparkline data={card.sparkline} color={up ? "#1F7A4D" : "#B8432F"} />
                 </motion.div>
               );
             })}
@@ -519,7 +519,7 @@ export default function DashboardPage() {
                       dataKey="name"
                       type="category"
                       width={90}
-                      tick={{ fill: "#71717A", fontSize: 12 }}
+                      tick={{ fill: "#807C6E", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -569,7 +569,7 @@ export default function DashboardPage() {
                   <div
                     className="absolute inset-0 rounded-full"
                     style={{
-                      background: `conic-gradient(#6366F1 ${dashboardAccuracy.overall * 3.6}deg, rgba(255,255,255,0.08) 0deg)`,
+                      background: `conic-gradient(#0F6E6A ${dashboardAccuracy.overall * 3.6}deg, rgba(255,255,255,0.08) 0deg)`,
                     }}
                   />
                   <div className="relative z-10 w-14 h-14 rounded-full bg-[var(--bg)] flex items-center justify-center text-sm font-bold text-foreground dark:text-white">
@@ -599,7 +599,7 @@ export default function DashboardPage() {
                       <span>{accuracy}%</span>
                     </div>
                     <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-accent to-purple-500" style={{ width: `${accuracy}%` }} />
+                      <div className="h-full bg-brand" style={{ width: `${accuracy}%` }} />
                     </div>
                   </div>
                 ))}

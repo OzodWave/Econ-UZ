@@ -19,7 +19,7 @@ export default function NotFound() {
           <motion.h1
             animate={{ y: [0, -10, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            className="font-heading font-extrabold text-[120px] sm:text-[160px] leading-none gradient-text select-none"
+            className="font-display text-[140px] sm:text-[200px] leading-none text-ink select-none"
           >
             404
           </motion.h1>

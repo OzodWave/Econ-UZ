@@ -74,9 +74,9 @@ export default function ProductDetailPage() {
     return (
       <div className="min-h-screen">
         <Navbar />
-        <main className="pt-28 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <main className="pt-10 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="glass-card p-8">
-            <h1 className="font-heading text-3xl font-bold text-foreground dark:text-white">
+            <h1 className="font-display text-5xl text-foreground dark:text-white">
               Mahsulot topilmadi
             </h1>
             <Link href="/" className="inline-block mt-4 glass-btn-accent !px-5 !py-2.5">
@@ -111,7 +111,7 @@ export default function ProductDetailPage() {
     Math.max(0, forecast.points.length - (365 + 90)),
   );
   const forecastCutoff = product.history.length + forecastMode;
-  const pieColors = ["#6366F1", "#8B5CF6", "#06B6D4", "#10B981"];
+  const pieColors = ["#0F6E6A", "#ECA43A", "#5B6B73", "#1F7A4D"];
 
   const statusStyle: Record<string, string> = {
     Yuqori: "text-danger border-danger/30 bg-danger/10",
@@ -127,7 +127,7 @@ export default function ProductDetailPage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="pt-24 pb-32"
+        className="pt-10 pb-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="mb-6 flex items-center gap-2 text-sm text-muted">
@@ -143,7 +143,7 @@ export default function ProductDetailPage() {
           </nav>
 
           <section className="glass-card p-6 sm:p-8 mb-6">
-            <h1 className="font-heading text-3xl sm:text-4xl font-bold text-foreground dark:text-white">
+            <h1 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white">
               {product.name}
             </h1>
             <p className="mt-3 font-heading text-4xl sm:text-5xl font-extrabold text-foreground dark:text-white tabular-nums">
@@ -194,8 +194,8 @@ export default function ProductDetailPage() {
                 <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="productAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366F1" stopOpacity={0.45} />
-                      <stop offset="95%" stopColor="#6366F1" stopOpacity={0.03} />
+                      <stop offset="5%" stopColor="#0F6E6A" stopOpacity={0.45} />
+                      <stop offset="95%" stopColor="#0F6E6A" stopOpacity={0.03} />
                     </linearGradient>
                   </defs>
                   <Tooltip
@@ -213,7 +213,7 @@ export default function ProductDetailPage() {
                   <Area
                     dataKey="price"
                     type="monotone"
-                    stroke="#6366F1"
+                    stroke="#0F6E6A"
                     strokeWidth={2.5}
                     fill="url(#productAreaGradient)"
                     isAnimationActive
@@ -284,12 +284,12 @@ export default function ProductDetailPage() {
                         <AreaChart data={forecastData}>
                           <defs>
                             <linearGradient id="forecastMainFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#6366F1" stopOpacity={0.35} />
-                              <stop offset="95%" stopColor="#6366F1" stopOpacity={0.02} />
+                              <stop offset="5%" stopColor="#0F6E6A" stopOpacity={0.35} />
+                              <stop offset="95%" stopColor="#0F6E6A" stopOpacity={0.02} />
                             </linearGradient>
                             <linearGradient id="confidenceFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.22} />
-                              <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.01} />
+                              <stop offset="5%" stopColor="#ECA43A" stopOpacity={0.22} />
+                              <stop offset="95%" stopColor="#ECA43A" stopOpacity={0.01} />
                             </linearGradient>
                           </defs>
                           <XAxis dataKey="date" hide />
@@ -309,7 +309,7 @@ export default function ProductDetailPage() {
                           <Area
                             type="monotone"
                             dataKey="price"
-                            stroke="#6366F1"
+                            stroke="#0F6E6A"
                             strokeWidth={2.5}
                             fill="url(#forecastMainFill)"
                             isAnimationActive
@@ -327,7 +327,7 @@ export default function ProductDetailPage() {
                           <Area
                             type="monotone"
                             dataKey="forecast"
-                            stroke="#8B5CF6"
+                            stroke="#ECA43A"
                             strokeWidth={2.2}
                             strokeDasharray="7 5"
                             fill="none"
@@ -342,7 +342,7 @@ export default function ProductDetailPage() {
 
                   <div className="glass-card p-5 glass-card-static">
                     <h3 className="font-heading text-xl font-bold text-foreground dark:text-white mb-3">
-                      AI Bashorat
+                      Prognoz
                     </h3>
                     <div className="space-y-2 text-sm">
                       <p className="flex justify-between text-muted">
@@ -371,7 +371,7 @@ export default function ProductDetailPage() {
                       </div>
                       <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-accent to-purple-500"
+                          className="h-full bg-brand"
                           style={{ width: `${forecast.summary.confidence}%` }}
                         />
                       </div>
@@ -403,8 +403,8 @@ export default function ProductDetailPage() {
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={supplyDemand}>
-                    <XAxis dataKey="month" tick={{ fill: "#71717A", fontSize: 12 }} />
-                    <YAxis tick={{ fill: "#71717A", fontSize: 12 }} />
+                    <XAxis dataKey="month" tick={{ fill: "#807C6E", fontSize: 12 }} />
+                    <YAxis tick={{ fill: "#807C6E", fontSize: 12 }} />
                     <Tooltip
                       contentStyle={{
                         background: "rgba(15, 15, 24, 0.82)",
@@ -412,8 +412,8 @@ export default function ProductDetailPage() {
                         borderRadius: "12px",
                       }}
                     />
-                    <Bar dataKey="supply" fill="#6366F1" radius={[6, 6, 0, 0]} name="Taklif" />
-                    <Bar dataKey="demand" fill="#8B5CF6" radius={[6, 6, 0, 0]} name="Talab" />
+                    <Bar dataKey="supply" fill="#0F6E6A" radius={[6, 6, 0, 0]} name="Taklif" />
+                    <Bar dataKey="demand" fill="#ECA43A" radius={[6, 6, 0, 0]} name="Talab" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

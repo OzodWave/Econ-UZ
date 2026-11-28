@@ -170,7 +170,7 @@ const categoryTemplates: CategoryTemplate[] = [
     name: "Oziq-ovqat mahsulotlari",
     slug: "oziq-ovqat",
     icon: "Apple",
-    gradient: "from-orange-500 to-red-500",
+    gradient: "from-[#C2573A] to-[#C2573A]",
     description: "Kunlik oziq-ovqat narxlari, mavsumiy tebranishlar va asosiy bozor dinamikasi.",
     subCategories: [
       {
@@ -264,7 +264,7 @@ const categoryTemplates: CategoryTemplate[] = [
     name: "Qurilish materiallari",
     slug: "qurilish",
     icon: "Building2",
-    gradient: "from-blue-500 to-cyan-500",
+    gradient: "from-[#5B6B73] to-[#5B6B73]",
     description: "Qurilish bozori uchun xomashyo va materiallar narx indekslari.",
     subCategories: [
       {
@@ -323,7 +323,7 @@ const categoryTemplates: CategoryTemplate[] = [
     name: "Tekstil va kiyim-kechak",
     slug: "tekstil",
     icon: "Shirt",
-    gradient: "from-purple-500 to-pink-500",
+    gradient: "from-[#3E4F8A] to-[#3E4F8A]",
     description: "Tekstil xomashyosi va tayyor kiyimlar bozorining narx trendlari.",
     subCategories: [
       {
@@ -367,7 +367,7 @@ const categoryTemplates: CategoryTemplate[] = [
     name: "Elektronika va texnika",
     slug: "elektronika",
     icon: "Laptop",
-    gradient: "from-emerald-500 to-teal-500",
+    gradient: "from-[#0F6E6A] to-[#0F6E6A]",
     description: "Elektronika segmenti bo'yicha brendlar, modellar va narx indekslari.",
     subCategories: [
       {
@@ -603,7 +603,8 @@ export function getProductForecastSeries(product: Product): {
   for (let i = 1; i <= forecastDays; i++) {
     const date = new Date(today);
     date.setDate(today.getDate() + i);
-    const season = Math.sin(((date.getMonth() + 1) / 12) * Math.PI * 2) * 0.0035;
+    // Seasonal swing is a monthly amplitude, spread across the days of the month.
+    const season = (Math.sin(((date.getMonth() + 1) / 12) * Math.PI * 2) * 0.012) / 30;
     const noise = (seeded(hashString(product.slug) + i * 3.17) - 0.5) * 0.004;
     current = Math.max(last * 0.7, current * (1 + drift * 0.0009 + season + noise));
     const uncertainty = 1 + Math.min(0.2, volatility * Math.sqrt(i / 30));

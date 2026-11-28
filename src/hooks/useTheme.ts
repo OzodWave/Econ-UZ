@@ -2,14 +2,12 @@
 
 import { useState, useEffect } from "react";
 
+// Light ("paper") is the default theme; dark is opt-in and remembered.
 export function useTheme() {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem("uz-theme");
-    const dark = stored ? stored === "dark" : true;
-    setIsDark(dark);
-    document.documentElement.classList.toggle("dark", dark);
+    setIsDark(document.documentElement.classList.contains("dark"));
   }, []);
 
   const toggle = () => {

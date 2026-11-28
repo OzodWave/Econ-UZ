@@ -97,9 +97,9 @@ function CategoryPageInner() {
     return (
       <div className="min-h-screen">
         <Navbar />
-        <main className="pt-28 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <main className="pt-10 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="glass-card p-8">
-            <h1 className="font-heading text-3xl font-bold text-foreground dark:text-white">
+            <h1 className="font-display text-5xl text-foreground dark:text-white">
               Kategoriya topilmadi
             </h1>
             <Link href="/" className="inline-block mt-4 glass-btn-accent !px-5 !py-2.5">
@@ -125,7 +125,7 @@ function CategoryPageInner() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: "easeOut" }}
-        className="pt-24 pb-32"
+        className="pt-10 pb-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="mb-6 flex items-center gap-2 text-sm text-muted">
@@ -149,7 +149,7 @@ function CategoryPageInner() {
                   <Icon size={28} className="text-white" />
                 </div>
                 <div>
-                  <h1 className="font-heading text-3xl sm:text-4xl font-bold text-foreground dark:text-white">
+                  <h1 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white">
                     {category.name}
                   </h1>
                   <p className="mt-2 text-muted max-w-2xl">{category.description}</p>
@@ -258,7 +258,7 @@ function CategoryPageInner() {
                             dataKey="value"
                             dot={false}
                             strokeWidth={2}
-                            stroke={product.changeType === "up" ? "#10B981" : "#EF4444"}
+                            stroke={product.changeType === "up" ? "#1F7A4D" : "#B8432F"}
                             isAnimationActive
                           />
                         </LineChart>
@@ -298,8 +298,8 @@ function CategoryPageInner() {
                   <AreaChart data={indexSeries}>
                     <defs>
                       <linearGradient id="indexGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#6366F1" stopOpacity={0.45} />
-                        <stop offset="95%" stopColor="#6366F1" stopOpacity={0.03} />
+                        <stop offset="5%" stopColor="#0F6E6A" stopOpacity={0.45} />
+                        <stop offset="95%" stopColor="#0F6E6A" stopOpacity={0.03} />
                       </linearGradient>
                     </defs>
                     <Tooltip
@@ -314,7 +314,7 @@ function CategoryPageInner() {
                     <Area
                       type="monotone"
                       dataKey="index"
-                      stroke="#6366F1"
+                      stroke="#0F6E6A"
                       fill="url(#indexGradient)"
                       strokeWidth={2.5}
                       isAnimationActive={chartInView}

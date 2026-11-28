@@ -10,10 +10,10 @@ import ScrollToTop from "@/components/ui/ScrollToTop";
 import { useInView } from "@/hooks/useInView";
 
 const stats = [
-  { value: "369+", label: "Mahsulotlar kuzatilmoqda", icon: Target, color: "from-indigo-500 to-purple-500" },
-  { value: "50+", label: "Kategoriyalar", icon: Users, color: "from-cyan-500 to-blue-500" },
-  { value: "7", label: "Hudud qamrovi", icon: MapPin, color: "from-orange-500 to-red-500" },
-  { value: "24/7", label: "Uzluksiz monitoring", icon: Clock, color: "from-emerald-500 to-teal-500" },
+  { value: "369+", label: "Mahsulotlar kuzatilmoqda", icon: Target, color: "from-[#0F6E6A] to-[#0F6E6A]" },
+  { value: "50+", label: "Kategoriyalar", icon: Users, color: "from-[#3E4F8A] to-[#3E4F8A]" },
+  { value: "7", label: "Hudud qamrovi", icon: MapPin, color: "from-[#C2573A] to-[#C2573A]" },
+  { value: "24/7", label: "Uzluksiz monitoring", icon: Clock, color: "from-[#5B6B73] to-[#5B6B73]" },
 ];
 
 const team = [
@@ -21,7 +21,7 @@ const team = [
     name: "Ozodbek Xasanboyev",
     role: "Asoschisi, CEO & Developer",
     initials: "OX",
-    gradient: "from-indigo-500 to-purple-600",
+    gradient: "from-[#17160F] to-[#17160F]",
     bio: "EconUz platformasining asoschisi va bosh dasturchisi. O'zbekiston bozor analytikasi sohasida innovatsion yechimlar yaratish ustida ishlaydi. Frontend, backend va AI tizimlarini mustaqil ravishda ishlab chiqadi.",
   },
 ];
@@ -42,7 +42,7 @@ const timeline = [
   {
     date: "2026-yil, Fevral",
     title: "Platforma ishlab chiqildi",
-    description: "Frontend to'liq qurildi — 6+ sahifa, Liquid Glass dizayn, 369+ mahsulot, AI prognoz interfeysi, Dashboard.",
+    description: "Frontend to'liq qurildi — 6+ sahifa, 369+ mahsulot, prognoz interfeysi, Dashboard.",
     icon: Brain,
   },
   {
@@ -54,7 +54,7 @@ const timeline = [
   {
     date: "2026-yil, Yoz",
     title: "Kelajak rejalari",
-    description: "Uzum va Yandex Market real-time analytics, AI prognozlash moduli, mobil ilova va ochiq API rejalashtirilmoqda.",
+    description: "Uzum va Yandex Market narxlarini ulash, prognoz moduli, mobil ilova va ochiq API rejalashtirilmoqda.",
     icon: Smartphone,
   },
 ];
@@ -73,7 +73,7 @@ export default function HaqidaPage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="pt-24 pb-32"
+        className="pt-10 pb-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Hero */}
@@ -82,10 +82,10 @@ export default function HaqidaPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground dark:text-white"
+              className="font-display text-6xl sm:text-7xl lg:text-8xl text-ink"
             >
               EconUz{" "}
-              <span className="gradient-text">haqida</span>
+              <em className="italic text-brand">haqida</em>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 16 }}
@@ -106,13 +106,12 @@ export default function HaqidaPage() {
             className="mb-16"
           >
             <div className="glass-card p-8 sm:p-10 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-accent via-purple-500 to-cyan-500" />
-              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground dark:text-white mb-4">
+                            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground dark:text-white mb-4">
                 Bizning missiyamiz
               </h2>
               <p className="text-muted leading-relaxed text-base sm:text-lg max-w-4xl">
-                EconUz — O&apos;zbekiston bozorining birinchi real vaqt analytika platformasi.
-                Biz bozor narxlari, trendlar va AI bashoratlarini bir joyga to&apos;plab,
+                EconUz — O&apos;zbekiston bozoridagi narxlarni kuzatadigan mustaqil loyiha.
+                Biz bozor narxlari, trendlar va prognozlarni bir joyga to&apos;plab,
                 biznes egalari, tadbirkorlar va oddiy fuqarolar uchun qulay va tushunarli
                 shaklda taqdim etamiz. Maqsadimiz — har bir o&apos;zbekistonlik o&apos;z biznes
                 qarorlarini aniq ma&apos;lumotlarga asoslab qabul qila olishi.
@@ -139,7 +138,7 @@ export default function HaqidaPage() {
                 <div className={`inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br ${stat.color} mb-4`}>
                   <stat.icon size={22} className="text-white" />
                 </div>
-                <p className="font-heading text-3xl sm:text-4xl font-bold text-foreground dark:text-white">
+                <p className="font-display text-5xl sm:text-6xl text-foreground dark:text-white">
                   {stat.value}
                 </p>
                 <p className="mt-1 text-sm text-muted">{stat.label}</p>
@@ -155,7 +154,7 @@ export default function HaqidaPage() {
             transition={{ duration: 0.4 }}
             className="mb-20"
           >
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-foreground dark:text-white text-center mb-10">
+            <h2 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white text-center mb-10">
               Asoschisi
             </h2>
             <div className="flex justify-center">
@@ -192,12 +191,12 @@ export default function HaqidaPage() {
             transition={{ duration: 0.4 }}
             className="mb-20"
           >
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-foreground dark:text-white text-center mb-12">
+            <h2 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white text-center mb-12">
               Bizning yo&apos;limiz
             </h2>
             <div className="relative max-w-3xl mx-auto">
               {/* Vertical line */}
-              <div className="absolute left-6 sm:left-8 top-0 bottom-0 w-px bg-gradient-to-b from-accent via-purple-500 to-transparent" />
+              <div className="absolute left-6 sm:left-8 top-0 bottom-0 w-px bg-line" />
 
               <div className="space-y-8">
                 {timeline.map((item, i) => (
@@ -209,7 +208,7 @@ export default function HaqidaPage() {
                     className="relative pl-16 sm:pl-20"
                   >
                     {/* Icon dot */}
-                    <div className="absolute left-2 sm:left-4 top-1 w-8 h-8 rounded-full bg-gradient-to-br from-accent to-purple-500 flex items-center justify-center shadow-lg shadow-accent/25">
+                    <div className="absolute left-2 sm:left-4 top-1 w-8 h-8 rounded-full bg-ink flex items-center justify-center ">
                       <item.icon size={14} className="text-white" />
                     </div>
 

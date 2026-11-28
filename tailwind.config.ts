@@ -1,5 +1,9 @@
 import type { Config } from "tailwindcss";
 
+// Colours are CSS variables holding "R G B" channels so opacity
+// modifiers (bg-brand/10, border-ink/20 …) keep working in both themes.
+const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -11,36 +15,36 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: "#0A0A0A",
-        secondary: "#FAFAFA",
-        accent: {
-          DEFAULT: "#6366F1",
-          hover: "#4F46E5",
-        },
-        success: "#10B981",
-        danger: "#EF4444",
-        warning: "#F59E0B",
-        muted: "#71717A",
-        card: {
-          light: "#FFFFFF",
-          dark: "#18181B",
-        },
-        surface: {
-          light: "#F4F4F5",
-          dark: "#27272A",
-        },
-        border: {
-          light: "#E4E4E7",
-          dark: "#3F3F46",
-        },
+        paper: { DEFAULT: v("paper"), 2: v("paper-2") },
+        card: { DEFAULT: v("card"), light: v("card"), dark: v("card") },
+        ink: { DEFAULT: v("ink"), 2: v("ink-2") },
+        line: v("line"),
+        brand: { DEFAULT: v("brand"), ink: v("brand-ink") },
+        apricot: v("apricot"),
+        up: v("up"),
+        down: v("down"),
+        // Legacy names still used across pages, mapped onto the new palette
+        foreground: v("ink"),
+        accent: { DEFAULT: v("brand"), hover: v("brand-ink") },
+        success: v("up"),
+        danger: v("down"),
+        warning: v("apricot"),
+        muted: v("muted"),
+        surface: { light: v("paper-2"), dark: v("paper-2") },
+        border: { light: v("line"), dark: v("line") },
+        primary: v("ink"),
+        secondary: v("paper"),
       },
       fontFamily: {
-        heading: ["Space Grotesk", "sans-serif"],
-        body: ["Inter", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        heading: ["var(--font-sans)", "system-ui", "sans-serif"],
+        body: ["var(--font-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       borderRadius: {
-        card: "12px",
-        btn: "8px",
+        card: "14px",
+        btn: "999px",
         container: "20px",
       },
       transitionTimingFunction: {

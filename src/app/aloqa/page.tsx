@@ -44,15 +44,15 @@ const mavzuOptions = [
 const faqItems = [
   {
     q: "EconUz nima?",
-    a: "EconUz — O'zbekiston bozorining birinchi real vaqt analytika platformasi. Biz bozor narxlari, trendlar va AI bashoratlarini bir joyga to'plab, qulay shaklda taqdim etamiz.",
+    a: "EconUz — O'zbekiston bozoridagi narxlarni kuzatadigan mustaqil loyiha. Narxlar, trendlar va prognozlarni bir joyda, tushunarli shaklda ko'rsatamiz.",
   },
   {
     q: "Narxlar qayerdan olinadi?",
-    a: "Narxlar O'zbekistonning asosiy bozorlaridan, ulgurji savdo markazlaridan va rasmiy statistika manbalaridan yig'iladi. Ma'lumotlar har kuni yangilanib turadi.",
+    a: "Hozir sayt beta rejimida va namunaviy ma'lumotlarni ko'rsatadi. Rasmiy statistika va bozorlardagi kuzatuvlar ulanmoqda — har bir narx yonida manba va sana ko'rsatiladi.",
   },
   {
-    q: "AI prognoz qanchalik aniq?",
-    a: "Bizning AI prognozlash tizimimiz o'rtacha 87% aniqlikka ega. Model vaqt qatorlari tahlili, mavsumiy o'zgarishlar va makroiqtisodiy ko'rsatkichlarni hisobga oladi.",
+    q: "Prognozlar qanchalik aniq?",
+    a: "Prognoz — bu taxmin, kafolat emas. Model narx tarixi va mavsumiylikka asoslanadi va har doim ehtimoliy oraliq bilan ko'rsatiladi. Aniqlik ko'rsatkichini haqiqiy ma'lumotlar ulangandan keyin e'lon qilamiz.",
   },
   {
     q: "Platforma bepulmi?",
@@ -137,7 +137,7 @@ export default function AloqaPage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="pt-24 pb-32"
+        className="pt-10 pb-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
@@ -145,10 +145,10 @@ export default function AloqaPage() {
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="font-heading text-4xl sm:text-5xl font-bold text-foreground dark:text-white"
+              className="font-display text-6xl sm:text-7xl lg:text-8xl text-ink"
             >
               Biz bilan{" "}
-              <span className="gradient-text">aloqa</span>
+              <em className="italic text-brand">aloqa</em>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 16 }}
@@ -286,7 +286,7 @@ export default function AloqaPage() {
             animate={faqInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.4 }}
           >
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-foreground dark:text-white text-center mb-10">
+            <h2 className="font-display text-5xl sm:text-6xl text-foreground dark:text-white text-center mb-10">
               Ko&apos;p so&apos;raladigan savollar
             </h2>
             <div className="max-w-3xl mx-auto space-y-3">

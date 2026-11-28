@@ -1,120 +1,76 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useInView } from "@/hooks/useInView";
-import { Mail } from "lucide-react";
 import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 
 export default function CTA() {
-  const { ref, inView } = useInView(0.15);
-  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
 
   return (
-    <section ref={ref} className="py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="relative rounded-[20px] overflow-hidden"
-        >
-          {/* Background gradient */}
-          <div className="absolute inset-0 bg-gradient-to-r from-accent/90 to-purple-600/90" />
-          <div
-            className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
-              backgroundSize: "24px 24px",
-            }}
-          />
+    <section className="px-3 sm:px-5 pb-6">
+      <div className="max-w-[88rem] mx-auto rounded-[28px] bg-brand text-paper overflow-hidden relative">
+        <div className="grid lg:grid-cols-12 gap-12 px-6 sm:px-12 lg:px-16 py-16 sm:py-24">
+          <div className="lg:col-span-7">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-paper/60">Narx ogohlantirishlari</p>
+            <h2 className="font-display text-5xl sm:text-7xl leading-[0.98] mt-6 !text-paper">
+              Narx o&apos;zgarsa — <em className="italic">birinchi</em> bo&apos;lib siz bilasiz.
+            </h2>
+            <p className="mt-6 text-lg text-paper/75 max-w-xl">
+              Mahsulotni tanlang, chegarani belgilang. Narx undan oshsa yoki tushsa, Telegram yoki email orqali yozamiz.
+            </p>
 
-          {/* Floating shapes */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div
-              className="absolute top-10 left-[10%] w-16 h-16 rounded-full bg-white/10 blur-sm"
-              style={{ animation: "float1 8s ease-in-out infinite" }}
-            />
-            <div
-              className="absolute bottom-10 right-[15%] w-20 h-20 rounded-full bg-white/8 blur-sm"
-              style={{ animation: "float2 10s ease-in-out infinite" }}
-            />
-            <div
-              className="absolute top-1/2 left-[60%] w-12 h-12 rounded-lg bg-white/5 blur-sm rotate-45"
-              style={{ animation: "float1 12s ease-in-out infinite reverse" }}
-            />
-            <div
-              className="absolute top-[20%] right-[30%] w-8 h-8 rounded-full bg-white/10"
-              style={{ animation: "float2 7s ease-in-out infinite" }}
-            />
-          </div>
-
-          {/* Content — glass card overlay */}
-          <div className="relative px-8 py-20 sm:px-16 text-center">
-            {/* Inner glass card for the form area */}
-            <div className="max-w-2xl mx-auto">
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white mb-4">
-                Bozor yangiliklaridan xabardor bo&apos;ling
-              </h2>
-              <p className="text-white/80 text-lg mb-10 max-w-xl mx-auto">
-                Har hafta eng muhim narx o&apos;zgarishlari va prognozlar
-              </p>
-
-              {/* Glass input + button */}
-              <div className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
-                <div className="relative flex-1">
-                  <div className="flex items-center rounded-[12px] overflow-hidden"
-                    style={{
-                      background: "rgba(255,255,255,0.15)",
-                      backdropFilter: "blur(20px)",
-                      WebkitBackdropFilter: "blur(20px)",
-                      border: "1px solid rgba(255,255,255,0.25)",
-                      boxShadow: "inset 0 2px 4px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.2)",
-                    }}
-                  >
-                    <Mail size={20} className="ml-4 text-white/50 flex-shrink-0" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Email manzilingiz"
-                      className="flex-1 bg-transparent py-4 pl-3 pr-4 text-base text-white placeholder-white/50 outline-none"
-                    />
-                  </div>
-                </div>
-                <button
-                  className="px-8 py-4 text-base font-semibold rounded-[12px] cursor-pointer transition-all"
-                  style={{
-                    background: "rgba(255,255,255,0.9)",
-                    backdropFilter: "blur(20px)",
-                    WebkitBackdropFilter: "blur(20px)",
-                    border: "1px solid rgba(255,255,255,0.5)",
-                    color: "#6366F1",
-                    boxShadow: "0 4px 16px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.8)",
-                  }}
-                  onMouseDown={(e) => {
-                    (e.currentTarget as HTMLElement).style.transform = "scale(0.96)";
-                    (e.currentTarget as HTMLElement).style.transition = "transform 80ms ease";
-                  }}
-                  onMouseUp={(e) => {
-                    (e.currentTarget as HTMLElement).style.transform = "scale(1)";
-                    (e.currentTarget as HTMLElement).style.transition = "transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1)";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.transform = "scale(1)";
-                    (e.currentTarget as HTMLElement).style.transition = "transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1)";
-                  }}
-                >
-                  Obuna bo&apos;lish
+            {sent ? (
+              <p className="mt-10 text-lg text-paper">Rahmat! Ogohlantirishlar ishga tushishi bilan sizga xabar beramiz.</p>
+            ) : (
+              <form
+                className="mt-10 flex flex-col sm:flex-row gap-3 max-w-lg"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setSent(true);
+                }}
+              >
+                <label htmlFor="cta-email" className="sr-only">Email</label>
+                <input
+                  id="cta-email"
+                  type="email"
+                  required
+                  placeholder="email@manzil.uz"
+                  className="flex-1 h-12 px-5 rounded-full bg-paper/10 border border-paper/25 text-paper placeholder:text-paper/50 outline-none focus:border-paper focus:bg-paper/15"
+                />
+                <button type="submit" className="h-12 px-6 rounded-full bg-apricot text-ink font-medium inline-flex items-center justify-center gap-2 hover:bg-paper transition-colors">
+                  Ro&apos;yxatga yozilish <ArrowRight size={16} />
                 </button>
-              </div>
-
-              <p className="text-white/40 text-xs mt-5">
-                Spam yo&apos;q. Istalgan vaqtda bekor qilish mumkin.
-              </p>
-            </div>
+              </form>
+            )}
           </div>
-        </motion.div>
+
+          {/* What an alert actually looks like */}
+          <div className="lg:col-span-5 flex flex-col justify-center gap-3" aria-hidden>
+            {[
+              ["Piyoz", "8 000 → 7 440", "−7.0%", "bugun, 09:12"],
+              ["Sement M400", "72 000 → 75 600", "+5.0%", "kecha, 18:40"],
+              ["Guruch", "21 400 → 22 050", "+3.0%", "dushanba"],
+            ].map(([name, move, pct, when], i) => (
+              <div
+                key={name}
+                className="rounded-2xl bg-paper text-ink p-4 sm:p-5 shadow-[0_20px_40px_-24px_rgb(0_0_0/0.5)]"
+                style={{ transform: `translateX(${i * 18}px) rotate(${i === 1 ? -1.2 : i === 2 ? 0.8 : 0}deg)`, opacity: 1 - i * 0.12 }}
+              >
+                <div className="flex items-center justify-between text-xs text-muted">
+                  <span className="font-mono uppercase tracking-wider">EconUz bot</span>
+                  <span>{when}</span>
+                </div>
+                <p className="mt-2 text-[15px] text-ink">
+                  <b className="font-medium">{name}</b> narxi chegaradan o&apos;tdi
+                </p>
+                <p className="mt-1 font-mono text-sm tabular-nums text-ink-2">
+                  {move} so&apos;m{" "}
+                  <span className={pct.startsWith("−") ? "text-down" : "text-up"}>{pct}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
