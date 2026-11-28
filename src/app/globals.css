@@ -55,7 +55,7 @@ p, li { color: rgb(var(--ink-2)); }
 
 ::selection { background: rgb(var(--apricot) / 0.45); color: rgb(var(--ink)); }
 
-:focus-visible {
+:focus-visible:not(input):not(textarea):not(select) {
   outline: 2px solid rgb(var(--brand));
   outline-offset: 2px;
   border-radius: 6px;

@@ -8,6 +8,11 @@ import { fmt, unitLabel } from "@/lib/format";
 
 const catName = Object.fromEntries(catalogGroups.map((c) => [c.slug, c.name]));
 
+// Shown before the user types: everyday staples, not alphabetical order.
+const POPULAR = ["guruch", "mol-goshti", "kartoshka", "piyoz", "pomidor", "tuxum", "yangi-sogilgan-sut", "oliy-navli-bugdoy-uni"]
+  .map((slug) => products.find((p) => p.slug === slug))
+  .filter((p): p is (typeof products)[number] => Boolean(p));
+
 export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -16,7 +21,7 @@ export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onCl
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? products.filter((p) => p.name.toLowerCase().includes(q)) : products.slice(0, 8);
+    const list = q ? products.filter((p) => p.name.toLowerCase().includes(q)) : POPULAR;
     return list.slice(0, 8);
   }, [query]);
 
